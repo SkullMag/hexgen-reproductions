@@ -1,0 +1,11 @@
+{
+  "pilot_run": "calibration-wildgpt",
+  "completion_offsets_before_first_timeout_seconds": [
+    67.94570648599995,
+    136.00469355500002,
+    204.71602660999997
+  ],
+  "median_inter_completion_seconds": 68.38516006200001,
+  "estimated_hexgen2_requests_per_second": 0.014623055632148413,
+  "fixed_window_requests_per_second": 0.014634146341463415
+}
