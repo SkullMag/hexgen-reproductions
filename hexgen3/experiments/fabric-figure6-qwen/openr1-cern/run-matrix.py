@@ -59,6 +59,8 @@ for index, pair in enumerate(plan[start_index:end_index], start=start_index):
             f"--arrivals schedules/{run}.json --request-timeout {args.request_timeout} "
             f"--drain-timeout {args.drain_timeout}"
         )
+        if "trace" in pair:
+            replay += f" --trace {shlex.quote(pair['trace'])}"
         result = invoke(["bash", args.cpu, replay], check=False)
         with (args.output / f"{run}-{method}.tgz").open("wb") as archive:
             collect = f'tar -czf - -C "$HOME/openr1-controller/runs/{run}" {method}'

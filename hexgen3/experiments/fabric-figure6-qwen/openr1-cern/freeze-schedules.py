@@ -14,6 +14,7 @@ parser.add_argument("--primary-duration", type=int, default=480)
 parser.add_argument("--multipliers", type=float, nargs="+", default=(0.85, 0.50, 1.00, 1.10, 1.40))
 parser.add_argument("--seeds", type=int, nargs="+", choices=(61, 305, 997), default=(61, 305, 997))
 parser.add_argument("--preceding-pairs", type=int, default=0)
+parser.add_argument("--workload", choices=("wildgpt", "openthoughts", "numinamath"))
 args = parser.parse_args()
 pilot = json.loads(args.pilot.read_text())
 if not pilot["capture_complete"]:
@@ -46,14 +47,14 @@ plan = []
 for seed in args.seeds:
     for multiplier in args.multipliers:
         rate = round(capacity * multiplier, 8)
-        run = f"openr1-r{round(multiplier * 100):03}-s{seed:03}"
+        run = f"{args.workload or 'openr1'}-r{round(multiplier * 100):03}-s{seed:03}"
         duration = args.primary_duration if multiplier == 0.85 else args.duration
         schedule = poisson_arrivals(rate, duration, seed)
         if len(schedule["offsets_s"]) > 160:
             raise SystemExit(f"{run} needs more than 160 request rows for its seed")
         (args.output / f"{run}.json").write_text(json.dumps(schedule, indent=2) + "\n")
         order = ["hexgen2", "hexgen3"] if (args.preceding_pairs + len(plan)) % 2 == 0 else ["hexgen3", "hexgen2"]
-        plan.append({
+        pair = {
             "run": run,
             "rate": rate,
             "multiplier": multiplier,
@@ -61,5 +62,9 @@ for seed in args.seeds:
             "duration": duration,
             "offered": len(schedule["offsets_s"]),
             "order": order,
-        })
+        }
+        if args.workload:
+            trace = "measured.jsonl" if seed == 61 else f"measured-s{seed}.jsonl"
+            pair["trace"] = f"workload/{args.workload}/{trace}"
+        plan.append(pair)
 (args.output / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
