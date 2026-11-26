@@ -13,8 +13,9 @@ runtime=
 port=29690
 
 invoke() {
-    printf '%q ' "$@" >>"$output/commands.log"
-    printf '\n' >>"$output/commands.log"
+    local command
+    printf -v command '%q ' "$@"
+    printf '%s\n' "${command% }" >>"$output/commands.log"
     "$@"
 }
 
