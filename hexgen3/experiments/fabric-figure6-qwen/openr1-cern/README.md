@@ -70,6 +70,18 @@ python3 analyze-openr1.py schedules/batch-one-plan.json captures-batch-one analy
   --seed-traces seed-traces.json
 ```
 
+## HexGen-2 Qwen decode dispatch A/B
+
+The Qwen port's Transformers 4.51.3 MoE block called `torch.where` for all 60 experts in each layer, including experts with no assigned tokens. On CUDA these variable-length lookups synchronize with the host. The updated worker reads the top-k assignments once per MoE layer during single-token CUDA decode and dispatches only the selected experts. It uses the same routing weights, expert weights, shared expert, and accumulation order. The reference arm sets `OPENR1_REFERENCE_QWEN_MOE=1`.
+
+Stage the updated HexGen-2 package and `launch-baseline.sh` on the same CERN slice for both arms, using the pinned BF16 checkpoint. Stage the existing qualification trace, per-seed traces, and schedules on the separate CPU client. Run from the controller with the same GPU and CPU SSH wrappers as the main comparison.
+
+```bash
+bash run-qwen-decode-ab.sh "$gpu_ssh" "$cpu_ssh" captures-qwen-decode
+```
+
+The runner starts fresh workers for every arm, uses the existing batch cap of two, and replays the 0.85× load for seeds 997 and 305, reversing the arm order for the second seed. Each arm also runs the first request from the frozen seed 997 trace by itself. The runner records the commands and archives the warmup, isolated request, workload, and rank logs. Verify the 25 qualification tokens and the paired workload outputs. Use the rank logs to confirm GPUDirect RDMA and to measure decode service time, and use the client captures to compare end-to-end P99 and completions inside the 480-second window.
+
 ## Overload probes
 
 After the first two seeds, HexGen-3 had finished every arrival inside the 1.40× windows. The [extension manifest](schedules-extension/plan.json) freezes three 180-second probes at 4×, 12×, and 24× using seed 61. Each request has a 180-second HTTP timeout, and each arm has a 190-second drain allowance. Every request deadline falls after the end of the measurement window. Report timeouts and completions together for these high-load probes.

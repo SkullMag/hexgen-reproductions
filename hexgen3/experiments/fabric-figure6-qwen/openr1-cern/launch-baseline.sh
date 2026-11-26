@@ -19,6 +19,7 @@ phase=decode
 if [[ "$rank" == 0 ]]; then phase=prefill; fi
 flags=()
 if [[ "${4:-}" == audit ]]; then flags+=(--audit); fi
+if [[ "${OPENR1_REFERENCE_QWEN_MOE:-0}" == 1 ]]; then flags+=(--reference-qwen-moe); fi
 max_batch=2
 if [[ "${OPENR1_BATCH_ONE:-0}" == 1 ]]; then max_batch=1; fi
 exec .venv/bin/python -u -m hexgen2.comparison_worker --method hexgen2 --three-rank-qwen \

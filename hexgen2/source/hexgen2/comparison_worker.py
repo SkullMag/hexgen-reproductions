@@ -371,6 +371,8 @@ def main():
     p.add_argument('--batch-wait-ms',type=float,default=10);p.add_argument('--max-pending',type=int,default=512);p.add_argument('--request-timeout',type=float,default=1800)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--three-rank-qwen', action='store_true')
+    p.add_argument('--reference-qwen-moe', action='store_true',
+                   help='Use Transformers eager expert dispatch during Qwen decode')
     args=p.parse_args();args.output.mkdir(parents=True,exist_ok=True)
     # JSON event arguments remain portable string values.
     args.output=str(args.output)
@@ -421,7 +423,10 @@ def main():
                 topology = (0, 0, 0, cache_links)
             else:
                 topology = (1, 1, 2, [(0, links[link], readiness[link], None)])
-        model = QwenStage(model_dir, start, stop, max_batch=args.max_batch, device=f'cuda:{device}')
+        model = QwenStage(
+            model_dir, start, stop, max_batch=args.max_batch, device=f'cuda:{device}',
+            fast_moe_decode=not args.reference_qwen_moe and args.phase != 'prefill',
+        )
         source_name = 'download-source.json'
     else:
         model=NativeStage(args.model_dir,rank%2,args.method,args.baseline_root,max_batch=args.max_batch)

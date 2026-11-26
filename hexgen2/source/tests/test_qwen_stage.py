@@ -7,12 +7,43 @@ import unittest
 import torch
 from transformers import Qwen2MoeConfig, Qwen2MoeForCausalLM
 from transformers.cache_utils import DynamicCache
+from transformers.models.qwen2_moe.modeling_qwen2_moe import Qwen2MoeSparseMoeBlock
 
 from hexgen2.comparison_model import State
-from hexgen2.qwen_stage import QwenStage
+from hexgen2.qwen_stage import QwenDecodeMoeBlock, QwenStage
 
 
 class QwenStageTest(unittest.TestCase):
+    @torch.inference_mode()
+    def check_routed_experts(self, device):
+        torch.manual_seed(917)
+        for normalize in (False, True):
+            config = Qwen2MoeConfig(
+                hidden_size=32, num_experts=60, num_experts_per_tok=4,
+                moe_intermediate_size=12, shared_expert_intermediate_size=16,
+                norm_topk_prob=normalize,
+            )
+            optimized = QwenDecodeMoeBlock(config).to(device, torch.bfloat16).eval()
+            reference = Qwen2MoeSparseMoeBlock(config).to(device, torch.bfloat16).eval()
+            reference.load_state_dict(optimized.state_dict())
+            forward = optimized if device == 'cuda' else optimized._decode
+            for batch in (1, 2, 4):
+                with self.subTest(device=device, normalize=normalize, batch=batch):
+                    tokens = torch.randn(batch, 1, config.hidden_size, device=device, dtype=torch.bfloat16)
+                    if batch >= 2:
+                        tokens[1].copy_(tokens[0])
+                    expected, expected_router = reference(tokens)
+                    actual, actual_router = forward(tokens)
+                    torch.testing.assert_close(actual_router, expected_router, rtol=0, atol=0)
+                    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
+    def test_routed_expert_dispatch(self):
+        self.check_routed_experts('cpu')
+
+    @unittest.skipUnless(torch.cuda.is_available(), 'CUDA required')
+    def test_routed_expert_dispatch_cuda(self):
+        self.check_routed_experts('cuda')
+
     @torch.inference_mode()
     def test_sharded_bf16_prefill_and_decode(self):
         torch.manual_seed(917)

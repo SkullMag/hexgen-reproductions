@@ -7,10 +7,11 @@ from pathlib import Path
 from safetensors import safe_open
 import torch
 from torch import nn
+from torch.nn import functional as F
 from transformers import Qwen2MoeConfig
 from transformers.cache_utils import Cache
 from transformers.models.qwen2_moe.modeling_qwen2_moe import (
-    Qwen2MoeDecoderLayer, Qwen2MoeRMSNorm, Qwen2MoeRotaryEmbedding,
+    Qwen2MoeDecoderLayer, Qwen2MoeRMSNorm, Qwen2MoeRotaryEmbedding, Qwen2MoeSparseMoeBlock,
 )
 
 from .comparison_model import NativeStage
@@ -42,11 +43,58 @@ class StageCache(Cache):
         return self.state.sequence_len_offset
 
 
+class QwenDecodeMoeBlock(Qwen2MoeSparseMoeBlock):
+    """Dispatch only routed experts for single-token CUDA steps."""
+
+    def forward(self, hidden_states):
+        if hidden_states.is_cuda and hidden_states.shape[1] == 1:
+            return self._decode(hidden_states)
+        return super().forward(hidden_states)
+
+    def _decode(self, hidden_states):
+        tokens = hidden_states[:, 0]
+        router_logits = self.gate(tokens)
+        probabilities = F.softmax(router_logits, dim=1, dtype=torch.float)
+        weights, selected = probabilities.topk(self.top_k, dim=-1)
+        if self.norm_topk_prob:
+            weights /= weights.sum(dim=-1, keepdim=True)
+        weights = weights.to(tokens.dtype)
+        output = torch.zeros_like(tokens)
+
+        # The eager one-hot/where loop synchronizes CUDA once per expert. Read
+        # the compact routing table once and run only experts with assigned tokens.
+        assignments = selected.cpu().tolist()
+        if len(assignments) == 1:
+            for slot, expert in sorted(enumerate(assignments[0]), key=lambda item: item[1]):
+                output.add_(self.experts[expert](tokens) * weights[:, slot:slot + 1])
+        else:
+            # Preserve the reference's expert order and (top-k slot, token) order.
+            by_expert = defaultdict(list)
+            for slot in range(self.top_k):
+                for row, experts in enumerate(assignments):
+                    by_expert[experts[slot]].append((row, slot))
+            groups = sorted(by_expert.items())
+            indices = torch.tensor(
+                [assignment for _, group in groups for assignment in group],
+                device=tokens.device, dtype=torch.long,
+            )
+            start = 0
+            for expert, group in groups:
+                end = start + len(group)
+                rows, slots = indices[start:end].unbind(dim=1)
+                contributions = self.experts[expert](tokens.index_select(0, rows))
+                output.index_add_(0, rows, contributions * weights[rows, slots, None])
+                start = end
+
+        shared = self.shared_expert(tokens) * torch.sigmoid(self.shared_expert_gate(tokens))
+        return (output + shared).unsqueeze(1), router_logits
+
+
 class QwenStage(NativeStage):
     """Load only the owned layers, using Hugging Face Qwen2-MoE compute blocks."""
 
     def __init__(self, model_dir, start, stop, max_batch=1, *, device='cuda',
-                 dtype=torch.bfloat16):
+                 dtype=torch.bfloat16, fast_moe_decode=True):
         nn.Module.__init__(self)
         self.hf = Qwen2MoeConfig.from_pretrained(model_dir, local_files_only=True)
         if self.hf.model_type != 'qwen2_moe' or self.hf.use_sliding_window:
@@ -66,6 +114,10 @@ class QwenStage(NativeStage):
             self.layers = nn.ModuleDict({
                 str(i): Qwen2MoeDecoderLayer(self.hf, i) for i in range(start, stop)
             })
+            if fast_moe_decode and self.device.type == 'cuda':
+                for layer in self.layers.values():
+                    if isinstance(layer.mlp, Qwen2MoeSparseMoeBlock):
+                        layer.mlp = QwenDecodeMoeBlock(self.hf)
             if stop == self.hf.num_hidden_layers:
                 self.norm = Qwen2MoeRMSNorm(self.hf.hidden_size, eps=self.hf.rms_norm_eps)
                 self.lm_head = nn.Linear(self.hf.hidden_size, self.hf.vocab_size, bias=False)
@@ -76,6 +128,9 @@ class QwenStage(NativeStage):
         self.source = {
             'system': 'hexgen2',
             'model_adapter': 'Transformers Qwen2-MoE decoder with Torch SDPA',
+            'moe_dispatch': 'routed-single-token' if any(
+                isinstance(layer.mlp, QwenDecodeMoeBlock) for layer in self.layers.values()
+            ) else 'transformers-eager',
             'layers': list(range(start, stop)), 'parameter_dtype': str(dtype),
             'stage_parameter_bytes': sum(p.numel() * p.element_size() for p in self.parameters()),
         }
