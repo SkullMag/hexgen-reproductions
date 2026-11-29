@@ -11,27 +11,31 @@ from matplotlib.ticker import MaxNLocator
 
 WORKLOADS = ("WildGPT", "OpenThoughts", "OpenR1-Math", "NuminaMath")
 METHODS = ("hexgen3", "hexgen2")
-STYLES = (("#26aaa2", "///"), ("#9ba8b4", "xxx"))
+STYLES = {"hexgen3": ("#26aaa2", "///"), "hexgen2": ("#9ba8b4", "xxx"),
+          "hexgen": ("#e8b260", "...")}
+SHORT_LABELS = {"hexgen3": "H3", "hexgen2": "H2", "hexgen": "H1"}
 
 
-def load_panel(path, load_multiplier=0.85):
+def load_panel(path, load_multiplier=0.85, methods=METHODS):
     with path.open(newline="") as stream:
         results = {row["method"]: row for row in csv.DictReader(stream)
                    if float(row["load_multiplier"]) == load_multiplier}
-    if set(results) != set(METHODS):
-        raise ValueError(f"{path} needs both methods at the selected load")
+    if set(results) != set(methods):
+        raise ValueError(f"{path} needs {', '.join(methods)} at the selected load")
     repeats = int(results["hexgen2"]["paired_seeds"])
-    if repeats < 1 or repeats != int(results["hexgen3"]["paired_seeds"]):
+    if repeats < 1 or any(int(row["paired_seeds"]) != repeats for row in results.values()):
         raise ValueError(f"{path} has unmatched replay counts")
     if load_multiplier == 0.85 and repeats != 3:
         raise ValueError(f"{path} must contain three verified primary pairs")
-    if results["hexgen2"]["offered"] != results["hexgen3"]["offered"]:
+    if len({row["offered"] for row in results.values()}) != 1:
         raise ValueError(f"{path} has unmatched offered counts")
     return results
 
 
-def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.85):
-    panels = [load_panel(path, load_multiplier) for path in paths]
+def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.85,
+         include_hexgen1=False):
+    methods = (*METHODS, "hexgen") if include_hexgen1 else METHODS
+    panels = [load_panel(path, load_multiplier, methods) for path in paths]
     if load_multiplier == 0.85:
         replay_label = "Three 480 s replays per workload · 0.85× each original HexGen-2 pilot rate"
         raw_replay_label = "0.85× each workload’s HexGen-2 pilot rate"
@@ -58,27 +62,27 @@ def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.8
     for column, (label, results) in enumerate(zip(WORKLOADS, panels)):
         axes[0, column].set_title(label, fontsize=12, fontweight="bold", pad=7)
         values = (
-            [60 * float(results[method]["requests_per_second"]) for method in METHODS],
+            [60 * float(results[method]["requests_per_second"]) for method in methods],
             [float(results[method]["p99_seconds"]) if results[method]["p99_seconds"] else None
-             for method in METHODS],
+             for method in methods],
         )
         for row, (ax, metric) in enumerate(zip(axes[:, column], values)):
             if relative_to_fixed_baseline:
-                baseline = metric[METHODS.index("hexgen2")]
+                baseline = metric[methods.index("hexgen2")]
                 if baseline is None or baseline <= 0:
                     raise ValueError(f"{label} needs a positive HexGen-2 baseline in row {row + 1}")
                 metric = [None if value is None else value / baseline for value in metric]
                 ax.axhline(1, color="#8b9399", linewidth=0.8, linestyle="--", zorder=1)
-            for position, (value, style) in enumerate(zip(metric, STYLES)):
+            for position, (method, value) in enumerate(zip(methods, metric)):
                 if value is None:
                     ax.annotate("N/A", (position, 0), xytext=(0, 3), textcoords="offset points", ha="center")
                     continue
-                color, hatch = style
+                color, hatch = STYLES[method]
                 bar = ax.bar(position, value, width=0.61, color=color, hatch=hatch,
                              edgecolor="#202932", linewidth=0.8)
                 fmt = "%.2f×" if relative_to_fixed_baseline else ("%.2f" if row == 0 else "%.1f")
                 ax.bar_label(bar, fmt=fmt, padding=3, fontsize=9)
-            ax.set_xlim(-0.55, 1.55)
+            ax.set_xlim(-0.55, len(methods) - 0.45)
             ax.set_ylim(0, (max((value for value in metric if value is not None), default=0) or 1) * 1.26)
             ax.set_xticks([])
             ax.yaxis.set_major_locator(MaxNLocator(4))
@@ -86,10 +90,11 @@ def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.8
             ax.grid(axis="y", color="#d9dfe3", linewidth=0.7)
             ax.set_axisbelow(True)
         count = results["hexgen2"]["offered"]
-        failures = [results[method]["failures"] for method in METHODS]
+        failures = [results[method]["failures"] for method in methods]
         caption = f"{count} requests per system"
-        if failures != ["0", "0"]:
-            caption += f"\nFailures (H3 / H2) {failures[0]} / {failures[1]}"
+        if any(failure != "0" for failure in failures):
+            labels = " / ".join(SHORT_LABELS[method] for method in methods)
+            caption += f"\nFailures ({labels}) {' / '.join(failures)}"
         axes[1, column].set_xlabel(caption, fontsize=9, labelpad=8)
     if relative_to_fixed_baseline:
         axes[0, 0].set_ylabel("Requests per dollar\n(relative)", fontsize=10)
@@ -104,11 +109,12 @@ def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.8
         axes[1, 0].set_ylabel("P99 latency (s)", fontsize=10)
         baseline_label = "HexGen-2"
         footer = f"BF16 Qwen1.5-MoE · 1 A40 and 2 A30s · {raw_replay_label}"
-    legend = [Patch(facecolor=color, hatch=hatch, edgecolor="#202932", label=label)
-              for (color, hatch), label in zip(STYLES, ("HexGen-3", baseline_label))]
+    legend_labels = {"hexgen3": "HexGen-3", "hexgen2": baseline_label, "hexgen": "HexGen-1 (Qwen port)"}
+    legend = [Patch(facecolor=STYLES[method][0], hatch=STYLES[method][1],
+                    edgecolor="#202932", label=legend_labels[method]) for method in methods]
     fig.suptitle("Figure 6-style comparison on CERN FABRIC", y=0.977, fontsize=15, fontweight="bold")
     fig.legend(handles=legend, loc="upper center", bbox_to_anchor=(0.5, 0.924),
-               ncol=2, frameon=False)
+               ncol=len(methods), frameon=False)
     fig.text(0.5, 0.040, footer,
              ha="center", fontsize=9, color="#344550")
     fig.savefig(output, dpi=200)
@@ -126,6 +132,9 @@ if __name__ == "__main__":
                         help="Show requests per dollar and P99 cost relative to fixed HexGen-2")
     parser.add_argument("--load-multiplier", type=float, default=0.85,
                         help="Select the replay load recorded in the summary CSVs")
+    parser.add_argument("--include-hexgen1", action="store_true",
+                        help="Include the measured HexGen-1 Qwen arm")
     args = parser.parse_args()
     plot((args.wildgpt, args.openthoughts, args.openr1, args.numinamath), args.output,
-         relative_to_fixed_baseline=args.relative_to_fixed_baseline, load_multiplier=args.load_multiplier)
+         relative_to_fixed_baseline=args.relative_to_fixed_baseline, load_multiplier=args.load_multiplier,
+         include_hexgen1=args.include_hexgen1)

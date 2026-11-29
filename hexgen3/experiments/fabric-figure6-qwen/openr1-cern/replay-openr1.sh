@@ -6,6 +6,7 @@ mode="$3"
 shift 3
 cd "$HOME/openr1-controller"
 case "$method" in
+    hexgen) endpoint=http://10.86.6.11:8220; format=hexgen2 ;;
     hexgen2) endpoint=http://10.86.6.11:8210; format=hexgen2 ;;
     hexgen3) endpoint=http://10.86.6.11:8300; format=sglang ;;
     *) exit 2 ;;

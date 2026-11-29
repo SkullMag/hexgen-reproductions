@@ -7,7 +7,7 @@ batch_one="${OPENR1_BATCH_ONE:-0}"
 reference_qwen_moe="${OPENR1_REFERENCE_QWEN_MOE:-0}"
 [[ "$reference_qwen_moe" == 0 || "$reference_qwen_moe" == 1 ]]
 case "$method" in
-    hexgen2) root=hexgen2-qwen ;;
+    hexgen|hexgen2) root=hexgen2-qwen ;;
     hexgen3) root=hexgen3-openr1 ;;
     *) exit 2 ;;
 esac
@@ -45,6 +45,15 @@ await_http() {
 }
 
 case "$operation:$method" in
+    start:hexgen)
+        port="${6:-29675}"
+        [[ "$port" =~ ^[0-9]+$ ]]
+        start prefill rank-0 "bash launch-hexgen1.sh 0 '$run' '$port'" & r0=$!
+        start decode-1 rank-1 "bash launch-hexgen1.sh 1 '$run' '$port'" & r1=$!
+        start decode-2 rank-2 "bash launch-hexgen1.sh 2 '$run' '$port'" & r2=$!
+        wait "$r0"; wait "$r1"; wait "$r2"
+        await_http http://10.86.6.11:8220/health '"ready": *true'
+        ;;
     start:hexgen2)
         port="${6:-29666}"
         [[ "$port" =~ ^[0-9]+$ ]]
@@ -54,8 +63,10 @@ case "$operation:$method" in
         wait "$r0"; wait "$r1"; wait "$r2"
         await_http http://10.86.6.11:8210/health '"ready": *true'
         ;;
-    stop:hexgen2)
-        bash "$cpu" "curl -fsS --max-time 3 -H 'Content-Type: application/json' -d '{}' http://10.86.6.11:8210/shutdown" || true
+    stop:hexgen|stop:hexgen2)
+        port=8210
+        if [[ "$method" == hexgen ]]; then port=8220; fi
+        bash "$cpu" "curl -fsS --max-time 3 -H 'Content-Type: application/json' -d '{}' http://10.86.6.11:$port/shutdown" || true
         stop prefill rank-0 & r0=$!
         stop decode-1 rank-1 & r1=$!
         stop decode-2 rank-2 & r2=$!

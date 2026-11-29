@@ -82,6 +82,25 @@ bash run-qwen-decode-ab.sh "$gpu_ssh" "$cpu_ssh" captures-qwen-decode
 
 The runner starts fresh workers for every arm, uses the existing batch cap of two, and replays the 0.85× load for seeds 997 and 305, reversing the arm order for the second seed. Each arm also runs the first request from the frozen seed 997 trace by itself. The runner records the commands and archives the warmup, isolated request, workload, and rank logs. Verify the 25 qualification tokens and the paired workload outputs. Use the rank logs to confirm GPUDirect RDMA and to measure decode service time, and use the client captures to compare end-to-end P99 and completions inside the 480-second window.
 
+## HexGen-1 at 12 arrivals/min
+
+The [Qwen worker](../../../../hexgen1/source/hexgen/qwen/replay_worker.py) uses HexGen-1's GPipe forward path for both prefill and decode. One A40 and two A30s run layers 0–7, 8–15, and 16–23 respectively, with tensor-parallel degree one. Each stage owns its KV cache throughout the request. The worker shares the pinned BF16 Qwen loader, model operators, expert dispatch and HTTP replay harness with the fixed HexGen-2 adapter. Its batch cap is two and its 10 ms admission window groups requests by equal input length and output budget.
+
+On the same CERN hosts, stage the pinned checkpoint and baseline Python/NCCL environment, install `einops==0.8.1`, and copy `hexgen1/source/hexgen` and `launch-hexgen1.sh` into the equivalent paths under `~/hexgen2-qwen` on all GPU nodes. Stage the 36-arrival schedules and frozen seed 61 traces from the 12-arrivals/min results on the CPU node. Stage the updated `replay-openr1.sh` there as well. For each workload, start fresh workers, then run the three-request smoke replay and verify all 25 tokens against the archived fixed HexGen-2 smoke before starting the measured replay.
+
+```bash
+run=openr1-r1200-s061
+worker_run="matrix-$run-hexgen"
+trace=workload/measured.jsonl
+bash switch-openr1.sh "$gpu_ssh" "$cpu_ssh" start hexgen "$worker_run"
+bash "$cpu_ssh" "bash ~/openr1-controller/replay-openr1.sh hexgen 'warm-$worker_run' finite --request-timeout 100 --drain-timeout 110"
+bash "$cpu_ssh" "bash ~/openr1-controller/replay-openr1.sh hexgen '$run' online --duration 180 --arrivals 'schedules/$run.json' --trace '$trace' --request-timeout 180 --drain-timeout 190"
+bash "$cpu_ssh" "tar -czf - -C ~/openr1-controller/runs/$run hexgen" > "$captures/$run-hexgen.tgz"
+bash switch-openr1.sh "$gpu_ssh" "$cpu_ssh" stop hexgen "$worker_run"
+```
+
+For the other three workloads, use `workload/<workload>/measured.jsonl` and the corresponding `*-r1200-s061` run ID. Record the placement and each rank's NCCL GPUDirect logs. `summarize-hexgen1.py` checks that the archived HexGen-2 and HexGen-3 captures match the HexGen-1 trace and schedule before it combines their measured results. Render the combined summaries with `plot-figure6.py --relative-to-fixed-baseline --load-multiplier 12 --include-hexgen1`.
+
 ## Overload probes
 
 After the first two seeds, HexGen-3 had finished every arrival inside the 1.40× windows. The [extension manifest](schedules-extension/plan.json) freezes three 180-second probes at 4×, 12×, and 24× using seed 61. Each request has a 180-second HTTP timeout, and each arm has a 190-second drain allowance. Every request deadline falls after the end of the measurement window. Report timeouts and completions together for these high-load probes.
