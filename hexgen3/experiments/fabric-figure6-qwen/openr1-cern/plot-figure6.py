@@ -15,7 +15,7 @@ WORKLOADS = ("WildGPT", "OpenThoughts", "OpenR1-Math", "NuminaMath")
 METHODS = ("hexgen3", "hexgen2")
 STYLES = {"hexgen3": ("#26aaa2", "///"), "hexgen2": ("#9ba8b4", "xxx"),
           "hexgen": ("#e8b260", "..."), "hexgen_homogeneous": ("#b8a5db", "\\\\\\")}
-SHORT_LABELS = {"hexgen3": "H3", "hexgen2": "H2", "hexgen": "H1", "hexgen_homogeneous": "H1 (4 A30s)"}
+SHORT_LABELS = {"hexgen3": "H3", "hexgen2": "H2", "hexgen": "H1"}
 
 
 def load_panel(path, load_multiplier=0.85, methods=METHODS):
@@ -37,6 +37,8 @@ def load_panel(path, load_multiplier=0.85, methods=METHODS):
 def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.85,
          include_hexgen1=False, homogeneous_costs=None):
     methods = (*METHODS, "hexgen") if include_hexgen1 else METHODS
+    homogeneous_deployment = "4 A30s"
+    homogeneous_label = "HexGen-1 (2 × 2 A30s)"
     if homogeneous_costs is not None:
         if not include_hexgen1 or not relative_to_fixed_baseline:
             raise ValueError("The homogeneous arm requires both HexGen-1 and cost-normalized axes")
@@ -45,6 +47,8 @@ def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.8
         if not all(math.isfinite(rate) and rate > 0 for rate in (mixed, homogeneous)):
             raise ValueError("Both hourly GPU costs must be positive and finite")
         cost_ratios = [homogeneous / mixed if method == "hexgen_homogeneous" else 1 for method in methods]
+        homogeneous_deployment = homogeneous_costs.get("deployment", homogeneous_deployment)
+        homogeneous_label = homogeneous_costs.get("legend_label", homogeneous_label)
     else:
         cost_ratios = [1] * len(methods)
     panels = [load_panel(path, load_multiplier, methods) for path in paths]
@@ -106,8 +110,11 @@ def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.8
         failures = [results[method]["failures"] for method in methods]
         caption = f"{count} requests per system"
         if any(failure != "0" for failure in failures):
-            labels = " / ".join(SHORT_LABELS[method] for method in methods)
-            caption += f"\nFailures ({labels}) {' / '.join(failures)}"
+            if homogeneous_costs is None:
+                labels = " / ".join(SHORT_LABELS[method] for method in methods)
+                caption += f"\nFailures ({labels}) {' / '.join(failures)}"
+            else:
+                caption += f"\nFailures (bar order) {' / '.join(failures)}"
         axes[1, column].set_xlabel(caption, fontsize=9, labelpad=8)
     if relative_to_fixed_baseline:
         axes[0, 0].set_ylabel("Requests per dollar\n(relative)", fontsize=10)
@@ -120,8 +127,8 @@ def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.8
         if homogeneous_costs is not None:
             footer = (
                 f"Relative to fixed HexGen-2 · BF16 Qwen1.5-MoE · {replay_label}\n"
-                f"Hourly GPU cost proxy ({homogeneous_costs['provider']}) · "
-                f"1 A40 + 2 A30s ${mixed:.2f} · 4 A30s ${homogeneous:.2f}"
+                f"GPU cost proxy ({homogeneous_costs['provider']}) · "
+                f"1 A40 + 2 A30s = {mixed:.2f} USD/hr · {homogeneous_deployment} = {homogeneous:.2f} USD/hr"
             )
     else:
         axes[0, 0].set_ylabel("Completed requests/min", fontsize=10)
@@ -129,7 +136,9 @@ def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.8
         baseline_label = "HexGen-2"
         footer = f"BF16 Qwen1.5-MoE · 1 A40 and 2 A30s · {raw_replay_label}"
     legend_labels = {"hexgen3": "HexGen-3", "hexgen2": baseline_label, "hexgen": "HexGen-1 (Qwen port)",
-                     "hexgen_homogeneous": "HexGen-1 (2 × 2 A30s)"}
+                     "hexgen_homogeneous": homogeneous_label}
+    if homogeneous_costs is not None:
+        legend_labels["hexgen"] = "HexGen-1 (mixed GPUs)"
     legend = [Patch(facecolor=STYLES[method][0], hatch=STYLES[method][1],
                     edgecolor="#202932", label=legend_labels[method]) for method in methods]
     location = "FABRIC" if homogeneous_costs is not None else "CERN FABRIC"
@@ -156,7 +165,7 @@ if __name__ == "__main__":
     parser.add_argument("--include-hexgen1", action="store_true",
                         help="Include the measured HexGen-1 Qwen arm")
     parser.add_argument("--homogeneous-costs", type=Path,
-                        help="Include the measured four-A30 arm using the given hourly GPU cost proxy")
+                        help="Include the measured homogeneous arm using the given hourly GPU cost proxy")
     args = parser.parse_args()
     costs = json.loads(args.homogeneous_costs.read_text()) if args.homogeneous_costs else None
     plot((args.wildgpt, args.openthoughts, args.openr1, args.numinamath), args.output,

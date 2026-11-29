@@ -55,7 +55,9 @@ def main():
     parser.add_argument('suite_artifacts', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--homogeneous-captures', type=Path,
-                        help='Append the measured two-replica HexGen-1 run')
+                        help='Append the measured homogeneous HexGen-1 run')
+    parser.add_argument('--homogeneous-replicas', type=int, choices=(1, 2), default=2,
+                        help='Number of serving endpoints in the homogeneous run')
     args = parser.parse_args()
     for workload in WORKLOADS:
         run = f'{workload}-r1200-s061'
@@ -70,11 +72,13 @@ def main():
         baseline, = [row for row in rows if row['method'] == 'hexgen2']
         rows.append(summarize(actual, baseline))
         if args.homogeneous_captures:
-            homogeneous = read_capture(args.homogeneous_captures, run, 'hexgen_homogeneous')
+            capture_method = 'hexgen' if args.homogeneous_replicas == 1 else 'hexgen_homogeneous'
+            homogeneous = read_capture(args.homogeneous_captures, run, capture_method)
             check_inputs(homogeneous, actual, run)
             routed = Counter(row['endpoint'] for row in homogeneous[1])
-            if len(routed) != 2 or any(count != 18 for count in routed.values()):
-                raise ValueError(f'{run} must send 18 requests to each replica')
+            replicas = args.homogeneous_replicas
+            if len(routed) != replicas or any(count * replicas != 36 for count in routed.values()):
+                raise ValueError(f'{run} must split 36 requests evenly across {replicas} endpoint(s)')
             rows.append(summarize(homogeneous, baseline, method='hexgen_homogeneous'))
         result = args.output / workload
         result.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,348 @@
+{
+  "placement": {
+    "name": "figure6-h1-gatech-a30-20261129-231423",
+    "roles": {
+      "prefill": [
+        "gatech-w1",
+        "GPU_A30",
+        "10.86.6.11"
+      ],
+      "decode-1": [
+        "gatech-w2",
+        "GPU_A30",
+        "10.86.6.12"
+      ],
+      "decode-2": [
+        "gatech-w5",
+        "GPU_A30",
+        "10.86.6.13"
+      ],
+      "loadgen": [
+        "gatech-w3",
+        null,
+        "10.86.6.14"
+      ]
+    },
+    "requested_utc": "2026-11-29T23:14:23.635122+00:00",
+    "slice_id": "e1ed9d81-ffc5-4ac8-8f0a-2a06f818861d",
+    "nodes": {
+      "prefill": {
+        "host": "gatech-w1",
+        "gpu": "GPU_A30",
+        "data_address": "10.86.6.11",
+        "nic_pci": "0000:08:00.0"
+      },
+      "decode-1": {
+        "host": "gatech-w2",
+        "gpu": "GPU_A30",
+        "data_address": "10.86.6.12",
+        "nic_pci": "0000:08:00.0"
+      },
+      "decode-2": {
+        "host": "gatech-w5",
+        "gpu": "GPU_A30",
+        "data_address": "10.86.6.13",
+        "nic_pci": "0000:07:00.0"
+      },
+      "loadgen": {
+        "host": "gatech-w3",
+        "gpu": null,
+        "data_address": "10.86.6.14",
+        "nic_pci": "0000:07:00.0"
+      }
+    }
+  },
+  "checkpoint_identity_sha256": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+  "runtime_commit": "2083ffae00818895642c80d4b3c7032e6e2dedc7",
+  "workloads": {
+    "wildgpt": {
+      "capture_sha256": "23ff3f77d57554e27609bf9e1519ce67e38214868138a09a42b40fec8ec6877b",
+      "smoke_sha256": "9e36026c7843d28d4cf698639487f2e6944e7afa4134561abdc745b1fec7360b",
+      "matching_smoke_tokens": 25,
+      "trace_sha256": "c4be1689c938e8c4fe3af219323ab6d07e226296be19595d64d07dcdc461fd8b",
+      "arrivals_sha256": "e95bfb5dc66994e47bfa9459f21309852b6e64a92b84a81ac2979942874dedb7",
+      "successful_batch_sizes": {
+        "1": 36
+      },
+      "rank_logs": {
+        "prefill": {
+          "capture_sha256": "0e7d3e88c4f9eb8e02880e0ce66b284cccf9d007f129017d034a932403bba69a",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        },
+        "decode-1": {
+          "capture_sha256": "6d1313fea6c6666192b3720b094b3c6705bf8f882af9c959a7b8974e041af38d",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        },
+        "decode-2": {
+          "capture_sha256": "d39e265a98d01a3e5c117807986427ce2d620b0c2bcb7cbbe199cfc7a03d171b",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        }
+      }
+    },
+    "openthoughts": {
+      "capture_sha256": "5c420374c27bad47eb0c496eb35618dc76caf938b07395626b0f01c42ad0498f",
+      "smoke_sha256": "b4f63f9ecf0ceacc4377a8ff3ca681d241973773365937331b7335c71af43d0d",
+      "matching_smoke_tokens": 25,
+      "trace_sha256": "069e18539a44815328eb8fccc2cedadfa97907ae235e1c049f986983e477fcba",
+      "arrivals_sha256": "e95bfb5dc66994e47bfa9459f21309852b6e64a92b84a81ac2979942874dedb7",
+      "successful_batch_sizes": {
+        "1": 34
+      },
+      "rank_logs": {
+        "prefill": {
+          "capture_sha256": "ee1f04cfe4f372bf3090e5d1087c6241a84f7eed044984df14e327f8761429d5",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        },
+        "decode-1": {
+          "capture_sha256": "cd4ecb4a5511750e088d39b4fdd817c38a0d729d07ee5129671780b03ee8606c",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        },
+        "decode-2": {
+          "capture_sha256": "06aa3ec3f3e9647d06de2cf4fa05f52c19d0303184421688876d4587427dedb6",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        }
+      }
+    },
+    "openr1": {
+      "capture_sha256": "20329274e860d86a4e66e945dedd78b7ddab4b6130392f7a7470e9efaa69411f",
+      "smoke_sha256": "9c2605302b3fda5ebfd78a11790e4c316664728f90193bdaf284c5bc297fabba",
+      "matching_smoke_tokens": 25,
+      "trace_sha256": "13626fe34844bf4d231abe721836b3e8c62419d2edabaf3b59d567259bf9634e",
+      "arrivals_sha256": "e95bfb5dc66994e47bfa9459f21309852b6e64a92b84a81ac2979942874dedb7",
+      "successful_batch_sizes": {
+        "1": 34,
+        "2": 2
+      },
+      "rank_logs": {
+        "prefill": {
+          "capture_sha256": "d224ba696466386e60dcb2bfe1ad9d4335b2e68bbed79844a89fc3ce0be07266",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        },
+        "decode-1": {
+          "capture_sha256": "7351bb9b099457beef1d0949d14a994680101ab1dc3d014b9286503bd7d30930",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        },
+        "decode-2": {
+          "capture_sha256": "fd17486386f9a5e68fea325cdc2cb87065c4bd9020a71d4253c110b1c1846e83",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        }
+      }
+    },
+    "numinamath": {
+      "capture_sha256": "e4f75d03050386603acf1a506fc5e41055bba95a04758b98d21c3fe0b614e614",
+      "smoke_sha256": "900f8a60b38f53bcb87c0a952f5dcc1a36563509f92124c74a9a8903c9ac6c61",
+      "matching_smoke_tokens": 25,
+      "trace_sha256": "c11abf239ffdd02d88f9555b915ecb9aa32ffb57010f6e76cc96979872db50ea",
+      "arrivals_sha256": "e95bfb5dc66994e47bfa9459f21309852b6e64a92b84a81ac2979942874dedb7",
+      "successful_batch_sizes": {
+        "1": 36
+      },
+      "rank_logs": {
+        "prefill": {
+          "capture_sha256": "70e5f2cefc87cf3c626b045adb8428bdc0a22ffc0d4bcb48101436b5a3971ee9",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        },
+        "decode-1": {
+          "capture_sha256": "9925b263adeaabf5ea87b36db05605a3002423ceb77e8d9c2c79beeb60dd55a9",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        },
+        "decode-2": {
+          "capture_sha256": "e15c0883202f2a2e6fc8b7b1be29a05b2b255a93e9a65ebefd36612f170731c3",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "dtype": "torch.bfloat16",
+          "gpudirect_rdma": true,
+          "identity": {
+            "config.json": "b3e9fc1ad643d12f6536dee80a66c5ea045b571856165a598252720b6f2c553e",
+            "download-source.json": "87597ca74137df2df55a0dc49569b78166e83b03248fafd1b1b18b50e06b9c82"
+          }
+        }
+      }
+    }
+  }
+}

@@ -119,3 +119,7 @@ Attach two A30s to each of two FABRIC VMs and place the VMs on separate physical
 The December 1–2, 2026 advance reservation was canceled before activation. FABRIC closed the replica slivers on `gatech-w1` and `psc-w1`, the load generator on `gatech-w3`, and the L2STS client network. GPU qualification and measurement require a replacement lease.
 
 Pass the new captures to `summarize-hexgen1.py --homogeneous-captures`. It checks request and schedule equality and verifies that each replica received 18 requests. Use `plot-figure6.py --include-hexgen1 --homogeneous-costs` for the fourth bar. The price proxy is $1.27/hr for one A40 plus two A30s and $1.28/hr for four A30s. Divide throughput by hourly GPU cost and multiply P99 by hourly GPU cost before taking ratios to fixed HexGen-2. [A30 rate](https://www.synpixcloud.com/gpus/a30) · [A40 rate](https://www.synpixcloud.com/gpus/a40)
+
+## Three-A30 HexGen-1 pilot at 12 arrivals/min
+
+The [GATECH pilot](figure6-suite-12-arrivals-3a30/README.md) used one three-stage HexGen-1 pipeline on three A30 hosts and a separate CPU load generator. It replayed all four frozen workloads over GPUDirect RDMA. Combine its captures with the earlier CERN results using `summarize-hexgen1.py --homogeneous-captures <captures> --homogeneous-replicas 1`. The linked figure uses a GPU cost proxy of $0.96/hr for the pilot.
