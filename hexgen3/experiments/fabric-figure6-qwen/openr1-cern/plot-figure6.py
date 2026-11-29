@@ -2,6 +2,8 @@
 
 import argparse
 import csv
+import json
+import math
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -12,8 +14,8 @@ from matplotlib.ticker import MaxNLocator
 WORKLOADS = ("WildGPT", "OpenThoughts", "OpenR1-Math", "NuminaMath")
 METHODS = ("hexgen3", "hexgen2")
 STYLES = {"hexgen3": ("#26aaa2", "///"), "hexgen2": ("#9ba8b4", "xxx"),
-          "hexgen": ("#e8b260", "...")}
-SHORT_LABELS = {"hexgen3": "H3", "hexgen2": "H2", "hexgen": "H1"}
+          "hexgen": ("#e8b260", "..."), "hexgen_homogeneous": ("#b8a5db", "\\\\\\")}
+SHORT_LABELS = {"hexgen3": "H3", "hexgen2": "H2", "hexgen": "H1", "hexgen_homogeneous": "H1 (4 A30s)"}
 
 
 def load_panel(path, load_multiplier=0.85, methods=METHODS):
@@ -33,8 +35,18 @@ def load_panel(path, load_multiplier=0.85, methods=METHODS):
 
 
 def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.85,
-         include_hexgen1=False):
+         include_hexgen1=False, homogeneous_costs=None):
     methods = (*METHODS, "hexgen") if include_hexgen1 else METHODS
+    if homogeneous_costs is not None:
+        if not include_hexgen1 or not relative_to_fixed_baseline:
+            raise ValueError("The homogeneous arm requires both HexGen-1 and cost-normalized axes")
+        methods = (*methods, "hexgen_homogeneous")
+        mixed, homogeneous = (homogeneous_costs[key] for key in ("mixed_usd_per_hour", "homogeneous_usd_per_hour"))
+        if not all(math.isfinite(rate) and rate > 0 for rate in (mixed, homogeneous)):
+            raise ValueError("Both hourly GPU costs must be positive and finite")
+        cost_ratios = [homogeneous / mixed if method == "hexgen_homogeneous" else 1 for method in methods]
+    else:
+        cost_ratios = [1] * len(methods)
     panels = [load_panel(path, load_multiplier, methods) for path in paths]
     if load_multiplier == 0.85:
         replay_label = "Three 480 s replays per workload · 0.85× each original HexGen-2 pilot rate"
@@ -71,7 +83,8 @@ def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.8
                 baseline = metric[methods.index("hexgen2")]
                 if baseline is None or baseline <= 0:
                     raise ValueError(f"{label} needs a positive HexGen-2 baseline in row {row + 1}")
-                metric = [None if value is None else value / baseline for value in metric]
+                metric = [None if value is None else value / baseline * (cost if row else 1 / cost)
+                          for value, cost in zip(metric, cost_ratios)]
                 ax.axhline(1, color="#8b9399", linewidth=0.8, linestyle="--", zorder=1)
             for position, (method, value) in enumerate(zip(methods, metric)):
                 if value is None:
@@ -104,15 +117,23 @@ def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.8
             "Relative to fixed HexGen-2 in each panel · BF16 Qwen1.5-MoE · 1 A40 and 2 A30s\n"
             f"{replay_label}"
         )
+        if homogeneous_costs is not None:
+            footer = (
+                f"Relative to fixed HexGen-2 · BF16 Qwen1.5-MoE · {replay_label}\n"
+                f"Hourly GPU cost proxy ({homogeneous_costs['provider']}) · "
+                f"1 A40 + 2 A30s ${mixed:.2f} · 4 A30s ${homogeneous:.2f}"
+            )
     else:
         axes[0, 0].set_ylabel("Completed requests/min", fontsize=10)
         axes[1, 0].set_ylabel("P99 latency (s)", fontsize=10)
         baseline_label = "HexGen-2"
         footer = f"BF16 Qwen1.5-MoE · 1 A40 and 2 A30s · {raw_replay_label}"
-    legend_labels = {"hexgen3": "HexGen-3", "hexgen2": baseline_label, "hexgen": "HexGen-1 (Qwen port)"}
+    legend_labels = {"hexgen3": "HexGen-3", "hexgen2": baseline_label, "hexgen": "HexGen-1 (Qwen port)",
+                     "hexgen_homogeneous": "HexGen-1 (2 × 2 A30s)"}
     legend = [Patch(facecolor=STYLES[method][0], hatch=STYLES[method][1],
                     edgecolor="#202932", label=legend_labels[method]) for method in methods]
-    fig.suptitle("Figure 6-style comparison on CERN FABRIC", y=0.977, fontsize=15, fontweight="bold")
+    location = "FABRIC" if homogeneous_costs is not None else "CERN FABRIC"
+    fig.suptitle(f"Figure 6-style comparison on {location}", y=0.977, fontsize=15, fontweight="bold")
     fig.legend(handles=legend, loc="upper center", bbox_to_anchor=(0.5, 0.924),
                ncol=len(methods), frameon=False)
     fig.text(0.5, 0.040, footer,
@@ -134,7 +155,10 @@ if __name__ == "__main__":
                         help="Select the replay load recorded in the summary CSVs")
     parser.add_argument("--include-hexgen1", action="store_true",
                         help="Include the measured HexGen-1 Qwen arm")
+    parser.add_argument("--homogeneous-costs", type=Path,
+                        help="Include the measured four-A30 arm using the given hourly GPU cost proxy")
     args = parser.parse_args()
+    costs = json.loads(args.homogeneous_costs.read_text()) if args.homogeneous_costs else None
     plot((args.wildgpt, args.openthoughts, args.openr1, args.numinamath), args.output,
          relative_to_fixed_baseline=args.relative_to_fixed_baseline, load_multiplier=args.load_multiplier,
-         include_hexgen1=args.include_hexgen1)
+         include_hexgen1=args.include_hexgen1, homogeneous_costs=costs)

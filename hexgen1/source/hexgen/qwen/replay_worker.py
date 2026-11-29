@@ -48,7 +48,7 @@ class HexGenQwenPipeline(NativeStage):
             [hidden_shape] * (len(ranks) - 1) + [None],
             layer_output_tensor_dtypes=[[self.dtype]] * (len(ranks) - 1) + [None],
             p2p_lists=generate_send_recv_lists([ranks], ranks), process_group=ranks,
-            broadcast_group_list=[rank], nproc_per_node=1,
+            broadcast_group_list=[rank], nproc_per_node=int(os.environ.get('LOCAL_WORLD_SIZE', '1')),
         )
         self.eval()
 

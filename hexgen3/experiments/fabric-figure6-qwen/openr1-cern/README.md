@@ -111,3 +111,11 @@ Generate the extension schedules on the CPU node with the same calibration file,
 python3 run-matrix.py schedules-extension/plan.json captures   --switch switch-openr1.sh --gpu "$gpu_ssh" --cpu "$cpu_ssh"   --request-timeout 180 --drain-timeout 190
 python3 analyze-openr1.py schedules-extension/plan.json captures extension-analysis   --seed-traces seed-traces.json
 ```
+
+## Four-A30 HexGen-1 baseline at 12 arrivals/min
+
+Attach two A30s to each of two FABRIC VMs and place the VMs on separate physical hosts. Run [`launch-hexgen1-replica.sh`](launch-hexgen1-replica.sh) on both VMs. Each replica runs a 12/12 layer pipeline for prefill and decode. Qualify both endpoints with the pinned BF16 Qwen checkpoint against the same 25 frozen reference tokens. A separate CPU client replays the original trace and 36 arrivals in 180 seconds, alternating between the two endpoints. Run all four workloads with fresh workers and record the assigned hosts and NCCL logs.
+
+The four-A30 allocation was ticketed for December 1, 2026, 23:00 UTC through December 2, 01:00 UTC. FABRIC assigned `gatech-w1` and `psc-w1` to the replicas and `gatech-w3` to the load generator. The client network is L2STS. GPU qualification and measurement await lease activation.
+
+Pass the new captures to `summarize-hexgen1.py --homogeneous-captures`. It checks request and schedule equality and verifies that each replica received 18 requests. Use `plot-figure6.py --include-hexgen1 --homogeneous-costs` for the fourth bar. The price proxy is $1.27/hr for one A40 plus two A30s and $1.28/hr for four A30s. Divide throughput by hourly GPU cost and multiply P99 by hourly GPU cost before taking ratios to fixed HexGen-2. [A30 rate](https://www.synpixcloud.com/gpus/a30) · [A40 rate](https://www.synpixcloud.com/gpus/a40)

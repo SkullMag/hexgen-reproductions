@@ -1,6 +1,7 @@
 """Join a HexGen-1 replay with the archived HexGen-2/3 12 arrivals/min runs."""
 
 import argparse
+from collections import Counter
 import csv
 import json
 import math
@@ -34,14 +35,14 @@ def check_inputs(actual, expected, run):
             raise ValueError(f'{run} has different offered requests at index {row["index"]}')
 
 
-def summarize(capture, comparison_row):
+def summarize(capture, comparison_row, method='hexgen'):
     summary, requests = capture
     successes = [row for row in requests if row['success']]
     durations = sorted(row['submit_to_completion_seconds'] for row in successes)
     if any(len(row['server']['token_ids']) != row['requested_output_tokens'] for row in successes):
         raise ValueError(f'{summary["run_id"]} returned a different output length')
     in_window = sum(row['within_measurement_window'] for row in successes)
-    return dict(comparison_row, method='hexgen', in_window=in_window, succeeded=len(successes),
+    return dict(comparison_row, method=method, in_window=in_window, succeeded=len(successes),
                 failures=len(requests) - len(successes),
                 requests_per_second=in_window / summary['duration_seconds'],
                 p99_seconds=durations[math.ceil(0.99 * len(durations)) - 1] if durations else None)
@@ -53,6 +54,8 @@ def main():
     parser.add_argument('openr1_artifacts', type=Path)
     parser.add_argument('suite_artifacts', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--homogeneous-captures', type=Path,
+                        help='Append the measured two-replica HexGen-1 run')
     args = parser.parse_args()
     for workload in WORKLOADS:
         run = f'{workload}-r1200-s061'
@@ -66,6 +69,13 @@ def main():
             rows = [row for row in csv.DictReader(stream) if float(row['load_multiplier']) == 12]
         baseline, = [row for row in rows if row['method'] == 'hexgen2']
         rows.append(summarize(actual, baseline))
+        if args.homogeneous_captures:
+            homogeneous = read_capture(args.homogeneous_captures, run, 'hexgen_homogeneous')
+            check_inputs(homogeneous, actual, run)
+            routed = Counter(row['endpoint'] for row in homogeneous[1])
+            if len(routed) != 2 or any(count != 18 for count in routed.values()):
+                raise ValueError(f'{run} must send 18 requests to each replica')
+            rows.append(summarize(homogeneous, baseline, method='hexgen_homogeneous'))
         result = args.output / workload
         result.mkdir(parents=True, exist_ok=True)
         with (result / 'rate-summary.csv').open('w', newline='') as stream:
