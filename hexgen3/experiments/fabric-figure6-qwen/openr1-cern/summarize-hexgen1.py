@@ -69,7 +69,7 @@ def main():
         result = args.output / workload
         result.mkdir(parents=True, exist_ok=True)
         with (result / 'rate-summary.csv').open('w', newline='') as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(baseline))
+            writer = csv.DictWriter(stream, fieldnames=list(baseline), lineterminator='\n')
             writer.writeheader()
             writer.writerows(rows)
 

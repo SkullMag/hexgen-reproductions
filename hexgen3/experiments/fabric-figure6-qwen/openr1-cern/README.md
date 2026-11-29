@@ -99,7 +99,7 @@ bash "$cpu_ssh" "tar -czf - -C ~/openr1-controller/runs/$run hexgen" > "$capture
 bash switch-openr1.sh "$gpu_ssh" "$cpu_ssh" stop hexgen "$worker_run"
 ```
 
-For the other three workloads, use `workload/<workload>/measured.jsonl` and the corresponding `*-r1200-s061` run ID. Record the placement and each rank's NCCL GPUDirect logs. `summarize-hexgen1.py` checks that the archived HexGen-2 and HexGen-3 captures match the HexGen-1 trace and schedule before it combines their measured results. Render the combined summaries with `plot-figure6.py --relative-to-fixed-baseline --load-multiplier 12 --include-hexgen1`.
+For the other three workloads, use `workload/<workload>/measured.jsonl` and the corresponding `*-r1200-s061` run ID. Record the placement and each rank's NCCL GPUDirect logs. `summarize-hexgen1.py` checks that the archived HexGen-2 and HexGen-3 captures match the HexGen-1 trace and schedule before it combines their measured results. Render the combined summaries with `plot-figure6.py --relative-to-fixed-baseline --load-multiplier 12 --include-hexgen1`. [Four-workload results](figure6-suite-12-arrivals-hexgen1/README.md)
 
 ## Overload probes
 
