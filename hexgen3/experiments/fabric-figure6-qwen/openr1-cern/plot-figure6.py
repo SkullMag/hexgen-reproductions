@@ -1,4 +1,4 @@
-"""Plot the four measured Figure 6 workload panels at the primary offered load."""
+"""Plot the four measured Figure 6 workload panels at a selected offered load."""
 
 import argparse
 import csv
@@ -14,21 +14,47 @@ METHODS = ("hexgen3", "hexgen2")
 STYLES = (("#26aaa2", "///"), ("#9ba8b4", "xxx"))
 
 
-def load_panel(path):
+def load_panel(path, load_multiplier=0.85):
     with path.open(newline="") as stream:
-        primary = {row["method"]: row for row in csv.DictReader(stream)
-                   if float(row["load_multiplier"]) == 0.85}
-    if set(primary) != set(METHODS) or any(int(row["paired_seeds"]) != 3 for row in primary.values()):
+        results = {row["method"]: row for row in csv.DictReader(stream)
+                   if float(row["load_multiplier"]) == load_multiplier}
+    if set(results) != set(METHODS):
+        raise ValueError(f"{path} needs both methods at the selected load")
+    repeats = int(results["hexgen2"]["paired_seeds"])
+    if repeats < 1 or repeats != int(results["hexgen3"]["paired_seeds"]):
+        raise ValueError(f"{path} has unmatched replay counts")
+    if load_multiplier == 0.85 and repeats != 3:
         raise ValueError(f"{path} must contain three verified primary pairs")
-    if primary["hexgen2"]["offered"] != primary["hexgen3"]["offered"]:
+    if results["hexgen2"]["offered"] != results["hexgen3"]["offered"]:
         raise ValueError(f"{path} has unmatched offered counts")
-    return primary
+    return results
 
 
-def plot(paths, output, *, relative_to_fixed_baseline=False):
-    panels = [load_panel(path) for path in paths]
+def plot(paths, output, *, relative_to_fixed_baseline=False, load_multiplier=0.85):
+    panels = [load_panel(path, load_multiplier) for path in paths]
+    if load_multiplier == 0.85:
+        replay_label = "Three 480 s replays per workload · 0.85× each original HexGen-2 pilot rate"
+        raw_replay_label = "0.85× each workload’s HexGen-2 pilot rate"
+    else:
+        replay_shapes = set()
+        for panel in panels:
+            baseline = panel["hexgen2"]
+            throughput = float(baseline["requests_per_second"])
+            if throughput <= 0:
+                raise ValueError("Expected a positive HexGen-2 throughput to recover window time")
+            # The summary divides in-window completions by total measurement time.
+            total_seconds = round(int(baseline["in_window"]) / throughput)
+            replay_shapes.add((int(baseline["offered"]), total_seconds, int(baseline["paired_seeds"])))
+        if len(replay_shapes) != 1:
+            raise ValueError("Expected the same scheduled load and window across the four panels")
+        (offered, seconds, repeats), = replay_shapes
+        raw_replay_label = f"{60 * offered / seconds:g} scheduled arrivals/min"
+        window = seconds / repeats
+        replays = f"{repeats} × {window:g} s replays" if repeats > 1 else f"One {window:g} s replay"
+        replay_label = f"{raw_replay_label} · {replays} per workload"
     fig, axes = plt.subplots(2, 4, figsize=(11, 5.15))
-    fig.subplots_adjust(left=0.09, right=0.987, top=0.79, bottom=0.16, hspace=0.5, wspace=0.38)
+    bottom = 0.16 if load_multiplier == 0.85 else 0.185
+    fig.subplots_adjust(left=0.09, right=0.987, top=0.79, bottom=bottom, hspace=0.5, wspace=0.38)
     for column, (label, results) in enumerate(zip(WORKLOADS, panels)):
         axes[0, column].set_title(label, fontsize=12, fontweight="bold", pad=7)
         values = (
@@ -71,13 +97,13 @@ def plot(paths, output, *, relative_to_fixed_baseline=False):
         baseline_label = "HexGen-2 (fixed)"
         footer = (
             "Relative to fixed HexGen-2 in each panel · BF16 Qwen1.5-MoE · 1 A40 and 2 A30s\n"
-            "Three 480 s replays per workload · 0.85× each original HexGen-2 pilot rate"
+            f"{replay_label}"
         )
     else:
         axes[0, 0].set_ylabel("Completed requests/min", fontsize=10)
         axes[1, 0].set_ylabel("P99 latency (s)", fontsize=10)
         baseline_label = "HexGen-2"
-        footer = "BF16 Qwen1.5-MoE · 1 A40 and 2 A30s · 0.85× each workload’s HexGen-2 pilot rate"
+        footer = f"BF16 Qwen1.5-MoE · 1 A40 and 2 A30s · {raw_replay_label}"
     legend = [Patch(facecolor=color, hatch=hatch, edgecolor="#202932", label=label)
               for (color, hatch), label in zip(STYLES, ("HexGen-3", baseline_label))]
     fig.suptitle("Figure 6-style comparison on CERN FABRIC", y=0.977, fontsize=15, fontweight="bold")
@@ -98,6 +124,8 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--relative-to-fixed-baseline", action="store_true",
                         help="Show requests per dollar and P99 cost relative to fixed HexGen-2")
+    parser.add_argument("--load-multiplier", type=float, default=0.85,
+                        help="Select the replay load recorded in the summary CSVs")
     args = parser.parse_args()
     plot((args.wildgpt, args.openthoughts, args.openr1, args.numinamath), args.output,
-         relative_to_fixed_baseline=args.relative_to_fixed_baseline)
+         relative_to_fixed_baseline=args.relative_to_fixed_baseline, load_multiplier=args.load_multiplier)
