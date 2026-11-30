@@ -1,0 +1,41 @@
+[
+  {
+    "run": "wildgpt-r1200-s061",
+    "rate": 0.17540012,
+    "multiplier": 12.0,
+    "seed": 61,
+    "duration": 180,
+    "offered": 36,
+    "order": [
+      "hexgen2",
+      "hexgen3"
+    ],
+    "trace": "workload/wildgpt/measured.jsonl"
+  },
+  {
+    "run": "openthoughts-r1200-s061",
+    "rate": 0.17540012,
+    "multiplier": 12.0,
+    "seed": 61,
+    "duration": 180,
+    "offered": 36,
+    "order": [
+      "hexgen3",
+      "hexgen2"
+    ],
+    "trace": "workload/openthoughts/measured.jsonl"
+  },
+  {
+    "run": "numinamath-r1200-s061",
+    "rate": 0.17540012,
+    "multiplier": 12.0,
+    "seed": 61,
+    "duration": 180,
+    "offered": 36,
+    "order": [
+      "hexgen2",
+      "hexgen3"
+    ],
+    "trace": "workload/numinamath/measured.jsonl"
+  }
+]

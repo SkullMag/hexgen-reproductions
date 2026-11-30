@@ -1,0 +1,11 @@
+{
+  "pilot_run": "calibration-numinamath",
+  "completion_offsets_before_first_timeout_seconds": [
+    69.29894084800071,
+    137.72638727699996,
+    206.81136758899993
+  ],
+  "median_inter_completion_seconds": 68.75621337049961,
+  "estimated_hexgen2_requests_per_second": 0.01454414009991216,
+  "fixed_window_requests_per_second": 0.00975609756097561
+}

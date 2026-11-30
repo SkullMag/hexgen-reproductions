@@ -1,0 +1,3 @@
+run,seed,load_multiplier,offered_rate,method,arm,window_seconds,offered,in_window,succeeded,failures,requests_per_second,tokens_per_second,p99_seconds,p99_submission_lag_ms
+wildgpt-r1200-s061,61,12.0,0.17540012,hexgen2,1,180,36,20,36,0,0.1111111111111111,23.66111111111111,126.53150882699993,9.818996508670352
+wildgpt-r1200-s061,61,12.0,0.17540012,hexgen3,2,180,36,28,36,0,0.15555555555555556,30.433333333333334,43.25484464600004,10.51228524192993

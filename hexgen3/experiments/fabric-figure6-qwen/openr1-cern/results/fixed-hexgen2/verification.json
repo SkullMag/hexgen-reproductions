@@ -1,0 +1,144 @@
+{
+  "benchmark_source_commit": "2e5a3b0390d05dd82879728b2f569351d6a45431",
+  "hexgen3_release": "efa3ed99e4337e5443f5fe4ee8c2fb2c29076de7",
+  "checkpoint_revision": "ec052fda178e241c7c443468d2fa1db6618996be",
+  "slice_name": "openr1-fixed-h2-20261127-035659",
+  "requested_utc": "2026-11-27T03:56:59.876210+00:00",
+  "placement": {
+    "prefill": {
+      "host": "cern-w1",
+      "gpu": "GPU_A40",
+      "data_address": "10.86.6.11",
+      "nic_pci": "0000:07:00.0"
+    },
+    "decode-1": {
+      "host": "cern-w3",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.12",
+      "nic_pci": "0000:08:00.0"
+    },
+    "decode-2": {
+      "host": "cern-w6",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.13",
+      "nic_pci": "0000:07:00.0"
+    },
+    "loadgen": {
+      "host": "cern-w5",
+      "gpu": null,
+      "data_address": "10.86.6.14",
+      "nic_pci": "0000:07:00.0"
+    }
+  },
+  "versions": {
+    "prefill": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A40, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    },
+    "decode-1": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A30, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    },
+    "decode-2": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A30, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    }
+  },
+  "runtime_checks": {
+    "matrix-openr1-r085-s061-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-openr1-r085-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-openr1-r085-s305-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-openr1-r085-s997-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 23,
+      "smoke_exact_requests": 2,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    }
+  },
+  "output_parity": {
+    "completions_on_both": 27,
+    "matching_first_tokens": 27,
+    "identical_output_sequences": 4
+  },
+  "captures_sha256": {
+    "captures/openr1-r085-s061-hexgen2.tgz": "58f201d200797a712246b90a476765cd5ccecf59f1223817090f40df55dca691",
+    "captures/openr1-r085-s061-hexgen3.tgz": "d40cbde254f55d3cc84a118079bfc3680d0f3c7f8ef69f82c8c61c78623c4b9f",
+    "captures/openr1-r085-s305-hexgen2.tgz": "50f81a9b5042e447cbb668a2444303d4816c4e2831f665e13511cf63fa2b7ad0",
+    "captures/openr1-r085-s305-hexgen3.tgz": "44b9a3b0bb61895c001446ddab333ae0edc15d6f265e63484345d52cdd7e0700",
+    "captures/openr1-r085-s997-hexgen2.tgz": "28b429faf19b141805850ea41397255c2511c02fc382f4218beadfef3a759f92",
+    "captures/openr1-r085-s997-hexgen3.tgz": "2030f46ad125362eaf13c8bb0f0d4d90def1e6d3609fb64c528d53c67c704ac4",
+    "runtime-logs/matrix-openr1-r085-s061-hexgen2-decode-1.tgz": "8ea72b4d973e56a381a83a262f9208b213dbbd2c6de5c9f90219259931320a43",
+    "runtime-logs/matrix-openr1-r085-s061-hexgen2-decode-2.tgz": "c9d9f22a1b80295263b63e5bba6e26654353ea6210f96476894bc37eb8d95b18",
+    "runtime-logs/matrix-openr1-r085-s061-hexgen2-prefill.tgz": "52cae4b0dfe12b735c0e04632b58da9095bb1d4c9567cd3e1d34b25cb93c8c86",
+    "runtime-logs/matrix-openr1-r085-s061-hexgen2-warmup.tgz": "0cc09789e9b90892c52c5091445ffb18afce86cb4794be818d2b7355301768ee",
+    "runtime-logs/matrix-openr1-r085-s061-hexgen3-decode-1.tgz": "cdcc67701d9eff0a6c63fc12bc2ef0a06c8f6bf6941608fe9a357f05397949b3",
+    "runtime-logs/matrix-openr1-r085-s061-hexgen3-decode-2.tgz": "2490d98c03931733fa05780c47eb376cc036d5dc4532d8300b9ba444874a7f96",
+    "runtime-logs/matrix-openr1-r085-s061-hexgen3-prefill.tgz": "fe2e249fa95d97f1122a9127131c8d5bf8137f2214bb9770ec2f832b4766c7a8",
+    "runtime-logs/matrix-openr1-r085-s061-hexgen3-warmup.tgz": "67d84137c54e4ca8483a1d95bd60b5465bf058106757f27f0bfe880da9fbdd68",
+    "runtime-logs/matrix-openr1-r085-s305-hexgen2-decode-1.tgz": "6ca4775d0102f7bc628e652981633e0d152ff62892fdae57dd982a35a23ebdf0",
+    "runtime-logs/matrix-openr1-r085-s305-hexgen2-decode-2.tgz": "de3940238240dca0a268dc75e98fdb30025c5331e7ced53599e830833ba308fb",
+    "runtime-logs/matrix-openr1-r085-s305-hexgen2-prefill.tgz": "8958a38afc9a6a4a7ce5fe28eefd3dc722e9276142ba221065b64a16703d5abe",
+    "runtime-logs/matrix-openr1-r085-s305-hexgen2-warmup.tgz": "eecdfe67a34d0cec363327694038e0fcec57ec7e72aae3b795d5298e3a6eef99",
+    "runtime-logs/matrix-openr1-r085-s997-hexgen3-decode-1.tgz": "8b8b87f4c9df7a92ef094258bdf389bfab247f8b981f55b27b7b63984240a419",
+    "runtime-logs/matrix-openr1-r085-s997-hexgen3-decode-2.tgz": "fc8c8ac99c5efb1a2d18dd09ecf9534247fcff89d76759747cfb884ac7a8fed9",
+    "runtime-logs/matrix-openr1-r085-s997-hexgen3-prefill.tgz": "67f9908c370cbe7c9d72a9d7fa2f8a0b36035484e0f7efdfa658a84f3bd354a4",
+    "runtime-logs/matrix-openr1-r085-s997-hexgen3-warmup.tgz": "f5766c02bde94f3544731d108ac5908b86f7272d8171864f79620ae22f7175dd"
+  }
+}

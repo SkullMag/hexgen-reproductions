@@ -1,0 +1,44 @@
+{
+  "smoke-concurrent-wildgpt-repeat": {
+    "one-token": {
+      "matches": 1,
+      "tokens": 1
+    },
+    "longer-prompt": {
+      "matches": 16,
+      "tokens": 16
+    },
+    "multi-token": {
+      "matches": 6,
+      "tokens": 8
+    }
+  },
+  "smoke-serial-wildgpt-1": {
+    "one-token": {
+      "matches": 1,
+      "tokens": 1
+    },
+    "longer-prompt": {
+      "matches": 16,
+      "tokens": 16
+    },
+    "multi-token": {
+      "matches": 8,
+      "tokens": 8
+    }
+  },
+  "smoke-serial-wildgpt-2": {
+    "one-token": {
+      "matches": 1,
+      "tokens": 1
+    },
+    "longer-prompt": {
+      "matches": 16,
+      "tokens": 16
+    },
+    "multi-token": {
+      "matches": 8,
+      "tokens": 8
+    }
+  }
+}

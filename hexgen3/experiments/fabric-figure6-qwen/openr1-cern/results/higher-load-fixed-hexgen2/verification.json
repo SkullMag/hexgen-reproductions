@@ -1,0 +1,230 @@
+{
+  "benchmark_source_commit": "e82c23a8a2a0a1185b0799ccf11238fe8728116a",
+  "hexgen3_release": "efa3ed99e4337e5443f5fe4ee8c2fb2c29076de7",
+  "checkpoint_revision": "ec052fda178e241c7c443468d2fa1db6618996be",
+  "slice_name": "openr1-load-sweep-20261127-060450",
+  "requested_utc": "2026-11-27T06:04:51.183725+00:00",
+  "placement": {
+    "prefill": {
+      "host": "cern-w1",
+      "gpu": "GPU_A40",
+      "data_address": "10.86.6.11",
+      "nic_pci": "0000:08:00.0"
+    },
+    "decode-1": {
+      "host": "cern-w3",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.12",
+      "nic_pci": "0000:08:00.0"
+    },
+    "decode-2": {
+      "host": "cern-w6",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.13",
+      "nic_pci": "0000:08:00.0"
+    },
+    "loadgen": {
+      "host": "cern-w5",
+      "gpu": null,
+      "data_address": "10.86.6.14",
+      "nic_pci": "0000:07:00.0"
+    }
+  },
+  "versions": {
+    "prefill": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A40, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    },
+    "decode-1": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A30, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    },
+    "decode-2": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A30, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    }
+  },
+  "runtime_checks": {
+    "matrix-openr1-r400-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 23,
+      "smoke_exact_requests": 2,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-openr1-r400-s061-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-openr1-r800-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-openr1-r1200-s061-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-openr1-r2400-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    }
+  },
+  "outcomes": [
+    {
+      "run": "openr1-r400-s061",
+      "method": "hexgen2",
+      "offered": 12,
+      "window_bound_failures": 0,
+      "failure_types": {},
+      "wall_s": 155.178590944
+    },
+    {
+      "run": "openr1-r400-s061",
+      "method": "hexgen3",
+      "offered": 12,
+      "window_bound_failures": 0,
+      "failure_types": {},
+      "wall_s": 172.49925020099988
+    },
+    {
+      "run": "openr1-r800-s061",
+      "method": "hexgen2",
+      "offered": 23,
+      "window_bound_failures": 0,
+      "failure_types": {},
+      "wall_s": 191.84541617800005
+    },
+    {
+      "run": "openr1-r800-s061",
+      "method": "hexgen3",
+      "offered": 23,
+      "window_bound_failures": 0,
+      "failure_types": {},
+      "wall_s": 201.62874687
+    },
+    {
+      "run": "openr1-r1200-s061",
+      "method": "hexgen2",
+      "offered": 36,
+      "window_bound_failures": 0,
+      "failure_types": {},
+      "wall_s": 283.8661854359998
+    },
+    {
+      "run": "openr1-r1200-s061",
+      "method": "hexgen3",
+      "offered": 36,
+      "window_bound_failures": 0,
+      "failure_types": {},
+      "wall_s": 209.89006652600006
+    },
+    {
+      "run": "openr1-r2400-s061",
+      "method": "hexgen2",
+      "offered": 67,
+      "window_bound_failures": 0,
+      "failure_types": {
+        "TimeoutError": 33
+      },
+      "wall_s": 360.86817678499983
+    },
+    {
+      "run": "openr1-r2400-s061",
+      "method": "hexgen3",
+      "offered": 67,
+      "window_bound_failures": 0,
+      "failure_types": {},
+      "wall_s": 261.4832046649999
+    }
+  ],
+  "paired_output_parity": {
+    "completions_on_both": 105,
+    "matching_first_tokens": 105,
+    "identical_output_sequences": 11
+  },
+  "captures_sha256": {
+    "captures/openr1-r1200-s061-hexgen2.tgz": "2c753bc8e57a073b567594b1d02917e1756e227ee86cd446c7df3748b714e6ff",
+    "captures/openr1-r1200-s061-hexgen3.tgz": "4ef1fc0e834297883fe3325bf4fb7450c33509bc8d15219b318d4c86c9952e05",
+    "captures/openr1-r2400-s061-hexgen2.tgz": "3f5f6ce0ac27cc6c39c33f0262020adb168d4df794e031bca6f47272cbc34f31",
+    "captures/openr1-r2400-s061-hexgen3.tgz": "9b98da598ea39fff68acb94eac053dea11f041e1f84a871661c3aa7a20db155b",
+    "captures/openr1-r400-s061-hexgen2.tgz": "a62375aac9eff5f34dd0f041c7a505687cf33b7b1648c731d6ecdabde187b561",
+    "captures/openr1-r400-s061-hexgen3.tgz": "ca13460eb1be02a6f25732d5ed0a76f0cc02eb43efd1f70b7cd65e50779fc172",
+    "captures/openr1-r800-s061-hexgen2.tgz": "74cc5b608f999ee7105e32020eded5b17678a9a2fb4e98d5bfdc958eec309007",
+    "captures/openr1-r800-s061-hexgen3.tgz": "ca1bba12cdb703e5d1a1fe69a1251a992129722769d609f1be5754a568121099",
+    "runtime-logs/matrix-openr1-r1200-s061-hexgen2-decode-1.tgz": "59861269af4eba24351ae04da697859cfa685314974d653316f0507b5eabff24",
+    "runtime-logs/matrix-openr1-r1200-s061-hexgen2-decode-2.tgz": "1204c03d255cde1e5b761fba90cb4aa33028d0645f5490a7a5a3f514274581de",
+    "runtime-logs/matrix-openr1-r1200-s061-hexgen2-prefill.tgz": "0423dd0264e6eb8d1179b254a6c7110a7cf58e77e9151ed8dab2bdc0c717e91e",
+    "runtime-logs/matrix-openr1-r1200-s061-hexgen2-warmup.tgz": "dce57d31b01df43c1ec32007a2a03db89a26b8982ff267f47693f4b5bc497690",
+    "runtime-logs/matrix-openr1-r2400-s061-hexgen3-decode-1.tgz": "d63d823a736e4470c0ffa7dc26008a4fc0469608972ad908f0932400e62bf4f4",
+    "runtime-logs/matrix-openr1-r2400-s061-hexgen3-decode-2.tgz": "deadf1ca6bea453f3340bece3bf0490b5ef67c173b2c4b6706956e9d89c50fa2",
+    "runtime-logs/matrix-openr1-r2400-s061-hexgen3-prefill.tgz": "424340648a30e572409c52e0fc67b31d840f99f199be58ce255c0afd0615fbc4",
+    "runtime-logs/matrix-openr1-r2400-s061-hexgen3-warmup.tgz": "34890b1a7509f481bb4926eb8c44a5cdc537619c2aef91436bbec08f18edfe93",
+    "runtime-logs/matrix-openr1-r400-s061-hexgen2-decode-1.tgz": "4b155fce84bb71de04f5df424c2ba11f134a419ca6a1f41ad638ca0779c80182",
+    "runtime-logs/matrix-openr1-r400-s061-hexgen2-decode-2.tgz": "0d5c6ce7b1ff63bae94350875b41cce603eca2cbef4dd22f79c5dddbf2ae9fa6",
+    "runtime-logs/matrix-openr1-r400-s061-hexgen2-prefill.tgz": "af4819e17b03930abfded9c112f3691dfdfa02df578afbe25517fbb4281d075d",
+    "runtime-logs/matrix-openr1-r400-s061-hexgen2-warmup.tgz": "2fbe266d34ea4f55c83858510dddc7f1084c7b1349adc77c7ad421829e29f66b",
+    "runtime-logs/matrix-openr1-r400-s061-hexgen3-decode-1.tgz": "87a69e95db0ef0dedc6b76ed0b42447edf250bef99f675608f6d8c48a9335c9f",
+    "runtime-logs/matrix-openr1-r400-s061-hexgen3-decode-2.tgz": "21de238cd444e5f199e3aa23787ddf84cecdc5daa84a9deb6cc9a7e3c752063f",
+    "runtime-logs/matrix-openr1-r400-s061-hexgen3-prefill.tgz": "9b2d08f2d56b66ee9722f2ec02f9815a33266d04fab093af1ec4d9a6333e24f3",
+    "runtime-logs/matrix-openr1-r400-s061-hexgen3-warmup.tgz": "bf7137218d0bea0e884cd96455cf0fcaf856025a9fbdf3495dc69bceb77aa4a9",
+    "runtime-logs/matrix-openr1-r800-s061-hexgen3-decode-1.tgz": "dbb34f6f95d77a9e5b5a0937e860645bf0511f74508b65b75ad3490d5157bb7d",
+    "runtime-logs/matrix-openr1-r800-s061-hexgen3-decode-2.tgz": "b90a9cc64c08c9fd5b5a619afce6175e8254b338dd03457e82a97f6b694459b7",
+    "runtime-logs/matrix-openr1-r800-s061-hexgen3-prefill.tgz": "81b1b057085ad454b4d8357fecadd9bdbc1e98c2d5359c0d36e764b985aade9c",
+    "runtime-logs/matrix-openr1-r800-s061-hexgen3-warmup.tgz": "a39c597d583c1a800a4665679a2f2b344db049cdc9755fb1a9615e46886243a1"
+  }
+}

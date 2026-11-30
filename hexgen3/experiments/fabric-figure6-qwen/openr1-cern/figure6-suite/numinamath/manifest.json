@@ -1,0 +1,32 @@
+{
+  "workload": "numinamath",
+  "dataset": "AI-MO/NuminaMath-CoT",
+  "dataset_revision": "9d8d210c9f6a36c8f3cd84045668c9b7800ef517",
+  "config": "default",
+  "split": "train",
+  "shard": "data/train-00000-of-00005.parquet",
+  "shard_sha256": "25c0fa2ca96dd8078470ad1bbc439d0d211fd8b7d22e04abf7f61e9be9bf9ec3",
+  "selection": "Problem and solution in the default configuration",
+  "sample_seed": "figure6-numinamath-v1",
+  "tokenizer_model_revision": "ec052fda178e241c7c443468d2fa1db6618996be",
+  "tokenizer_files": {
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "tokenizer.json": "f7c9b2dba4a296b1aa76c16a34b8225c0c118978400d4bb66bff0902d702f5b8",
+    "tokenizer_config.json": "3ec7934124b5e81aaa9c0977b95299b8ca3911b91bf8114494023fbbb22a515f",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "max_prompt_tokens": 1024,
+  "min_output_tokens": 64,
+  "max_output_tokens": 256,
+  "output_length_source": "Reference response token count with the pinned Qwen tokenizer, bounded to 64\u2013256",
+  "traces": {
+    "pilot": {
+      "sha256": "2196a2ae1e8025b66523aa87629493d1972c903634c866b3d5f0eeafdd17c2b7",
+      "requests": 32
+    },
+    "measured": {
+      "sha256": "c11abf239ffdd02d88f9555b915ecb9aa32ffb57010f6e76cc96979872db50ea",
+      "requests": 480
+    }
+  }
+}

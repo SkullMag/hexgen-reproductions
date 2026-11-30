@@ -1,0 +1,3 @@
+run,seed,load_multiplier,offered_rate,method,arm,window_seconds,offered,in_window,succeeded,failures,requests_per_second,tokens_per_second,p99_seconds,p99_submission_lag_ms
+openthoughts-r1200-s061,61,12.0,0.17540012,hexgen2,2,180,36,17,33,3,0.09444444444444444,24.177777777777777,175.0992244439999,8.8723715280139
+openthoughts-r1200-s061,61,12.0,0.17540012,hexgen3,1,180,36,22,36,0,0.12222222222222222,31.288888888888888,93.11522864200015,10.0162142418867

@@ -1,0 +1,57 @@
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'for node in 11 12 13; do ping -c 1 -W 3 "10.86.6.$node" || exit; done'
++ bash /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/hexgen2-qwen-decode/hexgen3/experiments/fabric-figure6-qwen/openr1-cern/switch-openr1.sh /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh start hexgen matrix-openr1-r1200-s061-hexgen
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; bash replay-openr1.sh hexgen '\''warm-matrix-openr1-r1200-s061-hexgen'\'' finite --request-timeout 100 --drain-timeout 110'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'tar -czf - -C "$HOME/openr1-controller/runs/warm-matrix-openr1-r1200-s061-hexgen" hexgen'
++ python3 /private/tmp/figure6-gatech-a30-nov29/check-smoke.py /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/figure6-a30-gatech-artifacts/runtime-logs/warm-matrix-openr1-r1200-s061-hexgen.tgz /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/openr1-load-sweep-artifacts/runtime-logs/matrix-openr1-r1200-s061-hexgen2-warmup.tgz
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh prefill 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-openr1-r1200-s061-hexgen/nccl-0.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-1 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-openr1-r1200-s061-hexgen/nccl-1.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-2 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-openr1-r1200-s061-hexgen/nccl-2.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; nohup setsid bash replay-detached.sh '\''openr1-r1200-s061'\'' '\''workload/measured.jsonl'\'' > '\''driver-status/openr1-r1200-s061.log'\'' 2>&1 < /dev/null &'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; cat '\''driver-status/openr1-r1200-s061.log'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'tar -czf - -C "$HOME/openr1-controller/runs/openr1-r1200-s061" hexgen'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh prefill 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-openr1-r1200-s061-hexgen'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-1 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-openr1-r1200-s061-hexgen'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-2 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-openr1-r1200-s061-hexgen'\'''
++ bash /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/hexgen2-qwen-decode/hexgen3/experiments/fabric-figure6-qwen/openr1-cern/switch-openr1.sh /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh stop hexgen matrix-openr1-r1200-s061-hexgen
++ bash /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/hexgen2-qwen-decode/hexgen3/experiments/fabric-figure6-qwen/openr1-cern/switch-openr1.sh /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh start hexgen matrix-wildgpt-r1200-s061-hexgen
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; bash replay-openr1.sh hexgen '\''warm-matrix-wildgpt-r1200-s061-hexgen'\'' finite --request-timeout 100 --drain-timeout 110'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'tar -czf - -C "$HOME/openr1-controller/runs/warm-matrix-wildgpt-r1200-s061-hexgen" hexgen'
++ python3 /private/tmp/figure6-gatech-a30-nov29/check-smoke.py /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/figure6-a30-gatech-artifacts/runtime-logs/warm-matrix-wildgpt-r1200-s061-hexgen.tgz /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/openr1-load-sweep-artifacts/runtime-logs/matrix-openr1-r1200-s061-hexgen2-warmup.tgz
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh prefill 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-wildgpt-r1200-s061-hexgen/nccl-0.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-1 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-wildgpt-r1200-s061-hexgen/nccl-1.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-2 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-wildgpt-r1200-s061-hexgen/nccl-2.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; nohup setsid bash replay-detached.sh '\''wildgpt-r1200-s061'\'' '\''workload/wildgpt/measured.jsonl'\'' > '\''driver-status/wildgpt-r1200-s061.log'\'' 2>&1 < /dev/null &'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; cat '\''driver-status/wildgpt-r1200-s061.log'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'tar -czf - -C "$HOME/openr1-controller/runs/wildgpt-r1200-s061" hexgen'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh prefill 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-wildgpt-r1200-s061-hexgen'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-1 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-wildgpt-r1200-s061-hexgen'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-2 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-wildgpt-r1200-s061-hexgen'\'''
++ bash /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/hexgen2-qwen-decode/hexgen3/experiments/fabric-figure6-qwen/openr1-cern/switch-openr1.sh /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh stop hexgen matrix-wildgpt-r1200-s061-hexgen
++ bash /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/hexgen2-qwen-decode/hexgen3/experiments/fabric-figure6-qwen/openr1-cern/switch-openr1.sh /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh start hexgen matrix-openthoughts-r1200-s061-hexgen
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; bash replay-openr1.sh hexgen '\''warm-matrix-openthoughts-r1200-s061-hexgen'\'' finite --request-timeout 100 --drain-timeout 110'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'tar -czf - -C "$HOME/openr1-controller/runs/warm-matrix-openthoughts-r1200-s061-hexgen" hexgen'
++ python3 /private/tmp/figure6-gatech-a30-nov29/check-smoke.py /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/figure6-a30-gatech-artifacts/runtime-logs/warm-matrix-openthoughts-r1200-s061-hexgen.tgz /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/openr1-load-sweep-artifacts/runtime-logs/matrix-openr1-r1200-s061-hexgen2-warmup.tgz
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh prefill 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-openthoughts-r1200-s061-hexgen/nccl-0.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-1 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-openthoughts-r1200-s061-hexgen/nccl-1.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-2 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-openthoughts-r1200-s061-hexgen/nccl-2.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; nohup setsid bash replay-detached.sh '\''openthoughts-r1200-s061'\'' '\''workload/openthoughts/measured.jsonl'\'' > '\''driver-status/openthoughts-r1200-s061.log'\'' 2>&1 < /dev/null &'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; cat '\''driver-status/openthoughts-r1200-s061.log'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'tar -czf - -C "$HOME/openr1-controller/runs/openthoughts-r1200-s061" hexgen'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh prefill 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-openthoughts-r1200-s061-hexgen'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-1 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-openthoughts-r1200-s061-hexgen'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-2 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-openthoughts-r1200-s061-hexgen'\'''
++ bash /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/hexgen2-qwen-decode/hexgen3/experiments/fabric-figure6-qwen/openr1-cern/switch-openr1.sh /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh stop hexgen matrix-openthoughts-r1200-s061-hexgen
++ bash /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/hexgen2-qwen-decode/hexgen3/experiments/fabric-figure6-qwen/openr1-cern/switch-openr1.sh /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh start hexgen matrix-numinamath-r1200-s061-hexgen
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; bash replay-openr1.sh hexgen '\''warm-matrix-numinamath-r1200-s061-hexgen'\'' finite --request-timeout 100 --drain-timeout 110'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'tar -czf - -C "$HOME/openr1-controller/runs/warm-matrix-numinamath-r1200-s061-hexgen" hexgen'
++ python3 /private/tmp/figure6-gatech-a30-nov29/check-smoke.py /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/figure6-a30-gatech-artifacts/runtime-logs/warm-matrix-numinamath-r1200-s061-hexgen.tgz /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/openr1-load-sweep-artifacts/runtime-logs/matrix-openr1-r1200-s061-hexgen2-warmup.tgz
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh prefill 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-numinamath-r1200-s061-hexgen/nccl-0.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-1 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-numinamath-r1200-s061-hexgen/nccl-1.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-2 'grep -Eq '\''via NET/IB/[^ ]*/GDRDMA'\'' "$HOME/hexgen2-qwen/matrix-numinamath-r1200-s061-hexgen/nccl-2.log"'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; nohup setsid bash replay-detached.sh '\''numinamath-r1200-s061'\'' '\''workload/numinamath/measured.jsonl'\'' > '\''driver-status/numinamath-r1200-s061.log'\'' 2>&1 < /dev/null &'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'cd "$HOME/openr1-controller"; cat '\''driver-status/numinamath-r1200-s061.log'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh 'tar -czf - -C "$HOME/openr1-controller/runs/numinamath-r1200-s061" hexgen'
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh prefill 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-numinamath-r1200-s061-hexgen'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-1 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-numinamath-r1200-s061-hexgen'\'''
++ bash /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh decode-2 'tar -czf - -C "$HOME/hexgen2-qwen" '\''matrix-numinamath-r1200-s061-hexgen'\'''
++ bash /Users/oleg/Documents/Codex/2026-11-12/new-chat-2/work/hexgen2-qwen-decode/hexgen3/experiments/fabric-figure6-qwen/openr1-cern/switch-openr1.sh /private/tmp/figure6-gatech-a30-nov29/on-gpu.sh /private/tmp/figure6-gatech-a30-nov29/on-cpu.sh stop hexgen matrix-numinamath-r1200-s061-hexgen

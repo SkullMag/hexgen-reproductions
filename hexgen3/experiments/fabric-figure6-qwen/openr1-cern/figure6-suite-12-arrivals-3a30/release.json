@@ -1,0 +1,15 @@
+{
+  "slice_id": "e1ed9d81-ffc5-4ac8-8f0a-2a06f818861d",
+  "name": "figure6-h1-gatech-a30-20261129-231423",
+  "delete_http": 200,
+  "requested_utc": "2026-11-29T23:54:00.014697+00:00",
+  "slice_state": "Dead",
+  "slivers": {
+    "prefill": "Closed",
+    "decode-1": "Closed",
+    "decode-2": "Closed",
+    "loadgen": "Closed",
+    "qwen-data": "Closed"
+  },
+  "checked_utc": "2026-11-29T23:55:15.436339+00:00"
+}

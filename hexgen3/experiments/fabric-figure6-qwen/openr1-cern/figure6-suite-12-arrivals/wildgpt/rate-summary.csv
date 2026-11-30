@@ -1,0 +1,3 @@
+load_multiplier,offered_rate,method,paired_seeds,offered,in_window,succeeded,failures,requests_per_second,p99_seconds
+12.0,0.17540012,hexgen2,1,36,20,36,0,0.1111111111111111,126.53150882699993
+12.0,0.17540012,hexgen3,1,36,28,36,0,0.15555555555555556,43.25484464600004

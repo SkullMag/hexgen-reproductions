@@ -1,0 +1,461 @@
+{
+  "997": {
+    "reference": {
+      "offered": 12,
+      "completed_in_window": 7,
+      "successful": 12,
+      "p99_s": 329.019958931,
+      "median_decode_s": 68.176560249,
+      "batch_sizes": {
+        "1": 12
+      },
+      "isolated_decode_s": 67.875072491,
+      "isolated_latency_s": 68.32313606800005,
+      "smoke_tokens_matched": 25,
+      "gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "hardware": {
+        "prefill": {
+          "dispatch": "transformers-eager",
+          "gpu": "NVIDIA A40",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        },
+        "decode-1": {
+          "dispatch": "transformers-eager",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        },
+        "decode-2": {
+          "dispatch": "transformers-eager",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        }
+      }
+    },
+    "routed": {
+      "offered": 12,
+      "completed_in_window": 12,
+      "successful": 12,
+      "p99_s": 16.890401168999915,
+      "median_decode_s": 9.9139504925,
+      "batch_sizes": {
+        "1": 12
+      },
+      "isolated_decode_s": 10.140608976,
+      "isolated_latency_s": 10.593561203000036,
+      "smoke_tokens_matched": 25,
+      "gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "hardware": {
+        "prefill": {
+          "dispatch": "transformers-eager",
+          "gpu": "NVIDIA A40",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        },
+        "decode-1": {
+          "dispatch": "routed-single-token",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        },
+        "decode-2": {
+          "dispatch": "routed-single-token",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        }
+      }
+    },
+    "paired_successful": 12,
+    "exact_matching_requests": 12,
+    "trace_sha256": "5350326e69ba01d78e00befe04a63fdd39ddf7750620ff0fb93d01f52e22680e",
+    "arrivals_sha256": "579f7f84b9465d7d75a018bbae066a8d47f79a3fbed984fdf37254f48d08de33"
+  },
+  "305": {
+    "reference": {
+      "offered": 8,
+      "completed_in_window": 7,
+      "successful": 8,
+      "p99_s": 140.47246239100014,
+      "median_decode_s": 66.87433830850001,
+      "batch_sizes": {
+        "1": 8
+      },
+      "isolated_decode_s": 69.024951523,
+      "isolated_latency_s": 69.4736355760001,
+      "smoke_tokens_matched": 25,
+      "gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "hardware": {
+        "prefill": {
+          "dispatch": "transformers-eager",
+          "gpu": "NVIDIA A40",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        },
+        "decode-1": {
+          "dispatch": "transformers-eager",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        },
+        "decode-2": {
+          "dispatch": "transformers-eager",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        }
+      }
+    },
+    "routed": {
+      "offered": 8,
+      "completed_in_window": 8,
+      "successful": 8,
+      "p99_s": 10.745656487999895,
+      "median_decode_s": 9.871227845500002,
+      "batch_sizes": {
+        "1": 8
+      },
+      "isolated_decode_s": 10.197290718,
+      "isolated_latency_s": 10.674503078999805,
+      "smoke_tokens_matched": 25,
+      "gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "hardware": {
+        "prefill": {
+          "dispatch": "transformers-eager",
+          "gpu": "NVIDIA A40",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        },
+        "decode-1": {
+          "dispatch": "routed-single-token",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        },
+        "decode-2": {
+          "dispatch": "routed-single-token",
+          "gpu": "NVIDIA A30",
+          "layers": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "nccl": [
+            2,
+            26,
+            5
+          ]
+        }
+      }
+    },
+    "paired_successful": 8,
+    "exact_matching_requests": 8,
+    "trace_sha256": "5e1bca9f4925781ffdda50b474cc005a0ff0858f9b72ad5f8f8faafed06deee0",
+    "arrivals_sha256": "dc4d903ebae8e1e9d5f6afacc193d51474d99f0b96e9012bb0ecc7cbf272e4a4"
+  },
+  "captures_sha256": {
+    "decode-ab-20261126T225206Z-reference-s305-client.tgz": "213aee2e7825d27a14f81a6df9230787018244027c335fedd3b8810d6936e070",
+    "decode-ab-20261126T225206Z-reference-s305-decode-1.tgz": "9f1b59595e0cebf8975a8d26e3f16061fb1347823fa5d846f51ff2e9c594aab4",
+    "decode-ab-20261126T225206Z-reference-s305-decode-2.tgz": "dcf062ff95f311a7d3233d1fe38b027064ae2f6161db129dfa37f9fec9c4ec56",
+    "decode-ab-20261126T225206Z-reference-s305-prefill.tgz": "8d2f2a0237fb48599bd30f45c358b82e50217c5ee9c17c6c7a0b2ec1c65af90d",
+    "decode-ab-20261126T225206Z-reference-s997-client.tgz": "49e1062fecfaeb25446d63cb178ed4ebea8e3cd51a43a8c22193343ee4ed1e5b",
+    "decode-ab-20261126T225206Z-reference-s997-decode-1.tgz": "5b98b29351187b80f52b11da01d805e57da42ad684aeeab867f76e69a50b39a7",
+    "decode-ab-20261126T225206Z-reference-s997-decode-2.tgz": "5989cbc61306cd7e6950fd7f3c540ec414c3b3f47626f19fd539120f9a6bdcc8",
+    "decode-ab-20261126T225206Z-reference-s997-prefill.tgz": "3a2fc9c9f42ebae2f540aa839cb8da70c9ad3249dce7b1e62063bb3ffecfde40",
+    "decode-ab-20261126T225206Z-routed-s305-client.tgz": "eda4b6cbd75098d052d2cdfcecfaa2a355d5c575cc5f6f3580dc929b51816cf2",
+    "decode-ab-20261126T225206Z-routed-s305-decode-1.tgz": "67f173fe6aa47cd30c78efe6e2edb74317e9a4ef2cf95d52b709b8a419a56786",
+    "decode-ab-20261126T225206Z-routed-s305-decode-2.tgz": "885fa31853d651d3fc20e4f98db7f728f53221c999bb1f699d55f6ececfc5f1d",
+    "decode-ab-20261126T225206Z-routed-s305-prefill.tgz": "0290db9e5efdd295b957a9ab6e2a8bd56eba4ff00e9517c5dc11e973c60b4601",
+    "decode-ab-20261126T225206Z-routed-s997-client.tgz": "734b4c13b2d40a210144a551fd6c95c0ace22600fcd8f4ca2073c9c0b52b5a21",
+    "decode-ab-20261126T225206Z-routed-s997-decode-1.tgz": "1f7683ef9910deed4ad5c18591ad47079caeff36089ab02ea81672a32527d3b8",
+    "decode-ab-20261126T225206Z-routed-s997-decode-2.tgz": "c8b36e8cf360551e3e6db813cee8c6129a97169a376b0a37cb09de29a2c7621a",
+    "decode-ab-20261126T225206Z-routed-s997-prefill.tgz": "31f04c2b1cc7f9a2c73548b6eaea8ffbe0d64c226617a6aa134192f004b85f59"
+  },
+  "source_commit": "1b2fb283c4d3b528b52d73835c7d0cb545ecf9f1",
+  "slice_name": "hexgen2-qwen-decode-20261126-223620",
+  "requested_utc": "2026-11-26T22:36:20.803278+00:00",
+  "placement": {
+    "prefill": {
+      "host": "cern-w1",
+      "gpu": "GPU_A40",
+      "data_address": "10.86.6.11"
+    },
+    "decode-1": {
+      "host": "cern-w3",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.12"
+    },
+    "decode-2": {
+      "host": "cern-w6",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.13"
+    },
+    "loadgen": {
+      "host": "cern-w5",
+      "gpu": null,
+      "data_address": "10.86.6.14"
+    }
+  }
+}

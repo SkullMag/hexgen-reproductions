@@ -1,0 +1,320 @@
+{
+  "benchmark_source_commit": "e719f6286db969cad79651e7c61c38730ea97dfb",
+  "openr1_primary_commit": "e82c23a",
+  "hexgen3_release": "efa3ed99e4337e5443f5fe4ee8c2fb2c29076de7",
+  "checkpoint_revision": "ec052fda178e241c7c443468d2fa1db6618996be",
+  "slice_name": "fixed-figure6-suite-20261128-231841",
+  "requested_utc": "2026-11-28T23:18:41.891582+00:00",
+  "placement": {
+    "prefill": {
+      "host": "cern-w1",
+      "gpu": "GPU_A40",
+      "data_address": "10.86.6.11",
+      "nic_pci": "0000:07:00.0"
+    },
+    "decode-1": {
+      "host": "cern-w3",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.12",
+      "nic_pci": "0000:07:00.0"
+    },
+    "decode-2": {
+      "host": "cern-w6",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.13",
+      "nic_pci": "0000:08:00.0"
+    },
+    "loadgen": {
+      "host": "cern-w5",
+      "gpu": null,
+      "data_address": "10.86.6.14",
+      "nic_pci": "0000:07:00.0"
+    }
+  },
+  "versions": {
+    "prefill": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A40, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    },
+    "decode-1": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A30, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    },
+    "decode-2": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A30, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    }
+  },
+  "runtime_checks": {
+    "matrix-wildgpt-r085-s061-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-wildgpt-r085-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 23,
+      "smoke_exact_requests": 2,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-wildgpt-r085-s305-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-wildgpt-r085-s997-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 23,
+      "smoke_exact_requests": 2,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-openthoughts-r085-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-openthoughts-r085-s061-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-openthoughts-r085-s305-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-openthoughts-r085-s997-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-numinamath-r085-s061-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-numinamath-r085-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-numinamath-r085-s305-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-numinamath-r085-s997-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    }
+  },
+  "new_workload_output_parity": {
+    "completions_on_both": 81,
+    "matching_first_tokens": 81,
+    "identical_output_sequences": 7
+  },
+  "output_parity_by_dataset": {
+    "WildGPT": {
+      "completions_on_both": 27,
+      "matching_first_tokens": 27,
+      "identical_output_sequences": 1
+    },
+    "OpenThoughts": {
+      "completions_on_both": 27,
+      "matching_first_tokens": 27,
+      "identical_output_sequences": 3
+    },
+    "OpenR1-Math": {
+      "completions_on_both": 27,
+      "matching_first_tokens": 27,
+      "identical_output_sequences": 4
+    },
+    "NuminaMath": {
+      "completions_on_both": 27,
+      "matching_first_tokens": 27,
+      "identical_output_sequences": 3
+    }
+  },
+  "openr1_summary_sha256": "70738d6ee11f370b3e6bf604262522a6104cfa3725b4b4f74cfc04771a36d5ec",
+  "captures_sha256": {
+    "captures/numinamath-r085-s061-hexgen2.tgz": "cb3c32712139daef07b2d5be334194fb24060d5cc448b40ab65f28593423f172",
+    "captures/numinamath-r085-s061-hexgen3.tgz": "deb0256d8f3102fadab1f01a90f947eee2ab5d9cb125786fc81603922e2b04d4",
+    "captures/numinamath-r085-s305-hexgen2.tgz": "1df96e7de9b9645edf19352f51a947bc6babf17ba87a7b7ef12335b1b6240408",
+    "captures/numinamath-r085-s305-hexgen3.tgz": "6219fac129771a581be8379913fb24e53e801df079dc9d0da5db21f37fdfc944",
+    "captures/numinamath-r085-s997-hexgen2.tgz": "3fe0733b061a1ce55c06143ec17862cd2c2a05a2ad6eccb3bcce5cbcb76cc299",
+    "captures/numinamath-r085-s997-hexgen3.tgz": "89de4e3f457b89ca99e4f48e6cbb64e42c66c35ecab1880da126aad7ede2b5af",
+    "captures/openthoughts-r085-s061-hexgen2.tgz": "ed0d2ace527ef3187226470f4e9a96d1db1477657f7cea697f22c1a99851ff98",
+    "captures/openthoughts-r085-s061-hexgen3.tgz": "7eb90bcfd0b4c9c1a2e0ba56ba5843e4750d74e93d1f6711519a084b3a1965e6",
+    "captures/openthoughts-r085-s305-hexgen2.tgz": "11b7a783011ca5082d0107a63ec4a55c3bcd432756303e5c011f8ae1f54b25b2",
+    "captures/openthoughts-r085-s305-hexgen3.tgz": "47adac76366c6ac565805f67d2bdf65327c18142215bc2b9f9c9a3d2bd8da362",
+    "captures/openthoughts-r085-s997-hexgen2.tgz": "e8568a7a7e63c8d29655be5227103d08fe4341b75e7628ffbd0ae4fdce337469",
+    "captures/openthoughts-r085-s997-hexgen3.tgz": "7b791f52d988da5f0f7b22b31460d024c8bd9f7aac23a37d59fd0415a4d51c3a",
+    "captures/wildgpt-r085-s061-hexgen2.tgz": "5d329b20d60f2abd92022dd2c3985b75d6207169291ac2fda7aac8eb7fee06ee",
+    "captures/wildgpt-r085-s061-hexgen3.tgz": "2126deefe6e37aeda7119319b7aa3d63dc78fdbbb1659e3c4d8c3d49cc6b3a16",
+    "captures/wildgpt-r085-s305-hexgen2.tgz": "5f9617ccc30879da578d0fce39139d9cc038829fbe7d50e1f3faafa32abdf0af",
+    "captures/wildgpt-r085-s305-hexgen3.tgz": "6584f0492dbed819fa4fda16e2e572473ad54b96390afc4c0b0dcb85dd436f97",
+    "captures/wildgpt-r085-s997-hexgen2.tgz": "59b1f73b57a12f9550260e7bd20a2fe2bfcb6edd2a81b323ae280012f4ee8703",
+    "captures/wildgpt-r085-s997-hexgen3.tgz": "3edceb70a8c1a3a3a235903ff190883725b752e577372336b38e06a4dca5a6a9",
+    "runtime-logs/matrix-numinamath-r085-s061-hexgen2-decode-1.tgz": "04a1a28e84c43bbe833c49cc6d8d920024eda3b2c807e3412a2c61ec9e100cb9",
+    "runtime-logs/matrix-numinamath-r085-s061-hexgen2-decode-2.tgz": "483d2c00223551a470a570727c3644052e9d11ae649ff077f0822207ac0ba5c4",
+    "runtime-logs/matrix-numinamath-r085-s061-hexgen2-prefill.tgz": "db0e8942460b01e17a8feaf16512d66a9ff88457823a6e73878736d31801ec38",
+    "runtime-logs/matrix-numinamath-r085-s061-hexgen2-warmup.tgz": "abe86270bd5ad2dcfc5366f5a37255a6452be7aa50779693f6bf6e7f68150f4a",
+    "runtime-logs/matrix-numinamath-r085-s061-hexgen3-decode-1.tgz": "f80cae392e89aa431b491576c733e13eed3d3db48f4061d0657ff16b162d9f85",
+    "runtime-logs/matrix-numinamath-r085-s061-hexgen3-decode-2.tgz": "3cbda71044f494515c203b4423a12949e7293ee3078a7acb3f16a72af6c6d052",
+    "runtime-logs/matrix-numinamath-r085-s061-hexgen3-prefill.tgz": "ead563088ac4250d2712e9c73fce088fae9ef57cbf26ac5fa5db30685c1b8507",
+    "runtime-logs/matrix-numinamath-r085-s061-hexgen3-warmup.tgz": "1c3b49e0e19c42b23bc77e6e1db7f74f0a667903dfdc56c90efd9fada941eaef",
+    "runtime-logs/matrix-numinamath-r085-s305-hexgen2-decode-1.tgz": "7b23bb3c5686a8ee4c841a96f17ad48ebf2ee71fa08c46ef6ae962b67a037ab4",
+    "runtime-logs/matrix-numinamath-r085-s305-hexgen2-decode-2.tgz": "a6bff8852dcadae78bb5b86fd6a5d57a2ad141fa830f9852581166ee6e47ad48",
+    "runtime-logs/matrix-numinamath-r085-s305-hexgen2-prefill.tgz": "35f7c00684e4bae26df48a5c662475f7b69de11daf367f1b2f267c5cfc312132",
+    "runtime-logs/matrix-numinamath-r085-s305-hexgen2-warmup.tgz": "a07e5ad6aff4b7bc513f93525e6b3b497c918c84c9dd6a86967755ac075db9c1",
+    "runtime-logs/matrix-numinamath-r085-s997-hexgen3-decode-1.tgz": "8c46ec70e25b2fb5f9836dab5e6f8d1dd7258c6b1cc2cce3c1fc80cb9c084d7a",
+    "runtime-logs/matrix-numinamath-r085-s997-hexgen3-decode-2.tgz": "f15a1edf21efd37ddc94bb5c0266f40d3117053e04d6c6ae09105ff297b2bf56",
+    "runtime-logs/matrix-numinamath-r085-s997-hexgen3-prefill.tgz": "867caeeaa410a2a2caf4b987e29c4a6635bb94561829320ae06b55af3867fd72",
+    "runtime-logs/matrix-numinamath-r085-s997-hexgen3-warmup.tgz": "444bedf57ced55c8969943afda6f1dbf608855904f1d53265f8478da43ae1603",
+    "runtime-logs/matrix-openthoughts-r085-s061-hexgen2-decode-1.tgz": "7f6f0397fb73221ceee4313b3dc0f99af43429659f5fb24ab723286d44ae52a8",
+    "runtime-logs/matrix-openthoughts-r085-s061-hexgen2-decode-2.tgz": "0d18c9aedaa23a8a0b9666b0afc47ae121cbfef592e92935ec7983de55ca47fd",
+    "runtime-logs/matrix-openthoughts-r085-s061-hexgen2-prefill.tgz": "b91e8129a3dd20b94c10415dbac24a570b4145eca90596eb7a23394ca575663d",
+    "runtime-logs/matrix-openthoughts-r085-s061-hexgen2-warmup.tgz": "194f0efdc3f2131141a3475ee13c67c612836a019cd84f511272e949260c0b06",
+    "runtime-logs/matrix-openthoughts-r085-s061-hexgen3-decode-1.tgz": "47ec21341770bb83311e5b098d1ca63aa6831c87a2fd6b2b6b1220ca10003149",
+    "runtime-logs/matrix-openthoughts-r085-s061-hexgen3-decode-2.tgz": "413ac6ab13169e1a1c8623a00e82e49efc3aff26fc3994beab27c90a3f99a26e",
+    "runtime-logs/matrix-openthoughts-r085-s061-hexgen3-prefill.tgz": "ff05c205aef8281b7039225512ada6ca2744ec5ba178c5cd2f89a6a22f6840a3",
+    "runtime-logs/matrix-openthoughts-r085-s061-hexgen3-warmup.tgz": "0dc9883e9cea85d8bea198ff517e55fcba03c7edc985ead68d36e2a9bac3f25f",
+    "runtime-logs/matrix-openthoughts-r085-s305-hexgen3-decode-1.tgz": "35511dbe4c14516592f94a05796dfa66d43c0c6851dbdeb9ae2007a188fb3baa",
+    "runtime-logs/matrix-openthoughts-r085-s305-hexgen3-decode-2.tgz": "c65294138e7191040c7c1870e8393099e81ee80bccb4a6ac7f15b7a3dd080234",
+    "runtime-logs/matrix-openthoughts-r085-s305-hexgen3-prefill.tgz": "6377abeeff87821c388e1d0bd9f1fa7fd3d14979e88c3e3b8881404f6dd5d0a9",
+    "runtime-logs/matrix-openthoughts-r085-s305-hexgen3-warmup.tgz": "f2351fd565b95a8afb6caa1432da09882ddf07ec4829cf31e0d383d500604963",
+    "runtime-logs/matrix-openthoughts-r085-s997-hexgen2-decode-1.tgz": "3bc4c30a5f3796670922bf5826733358e4b6cac0930c9a4b9748610356953cd8",
+    "runtime-logs/matrix-openthoughts-r085-s997-hexgen2-decode-2.tgz": "eabf6415430c82428846901413cb2b86f0926fb0e12a19ca7c94502e2348e4f6",
+    "runtime-logs/matrix-openthoughts-r085-s997-hexgen2-prefill.tgz": "7d297752aca35b7e6bc40c51d1770ba551c9e39be4a8bf1fd65f0c8feb753dc2",
+    "runtime-logs/matrix-openthoughts-r085-s997-hexgen2-warmup.tgz": "90ba8b1db252ba67c793b999880f8f6dae2add6478b13303d8fec46d0c364df1",
+    "runtime-logs/matrix-wildgpt-r085-s061-hexgen2-decode-1.tgz": "7daabc0e925400623c8282e499ec9865c75eb42b6435f9e6fdf9971a6d758534",
+    "runtime-logs/matrix-wildgpt-r085-s061-hexgen2-decode-2.tgz": "9808361fd69564bbe14f10a23aa06fabea50f06dec819bc3eefb186171f5a56b",
+    "runtime-logs/matrix-wildgpt-r085-s061-hexgen2-prefill.tgz": "5f4052a62d1695564ecd1a15e83f5bef4f1ecfd00025e1c9ec619f31e221fa4f",
+    "runtime-logs/matrix-wildgpt-r085-s061-hexgen2-warmup.tgz": "a8915b6b509eacfa8e9a8eebbb4cf448bfa15bfb1b66b8c353b65c8fe785f5f0",
+    "runtime-logs/matrix-wildgpt-r085-s061-hexgen3-decode-1.tgz": "bd05dbf184a75f9c7eb03a85c878fe1a071c75b39168e3dca8e1fc9cd75dea73",
+    "runtime-logs/matrix-wildgpt-r085-s061-hexgen3-decode-2.tgz": "25a496339d830b9b8a8ecfdff2f206aa568a1b0e80f4406339e09c37da777df6",
+    "runtime-logs/matrix-wildgpt-r085-s061-hexgen3-prefill.tgz": "121ceb5f585489bdeae8fed6cb78571801bcd9d165853ebbf63ae454cb8e4311",
+    "runtime-logs/matrix-wildgpt-r085-s061-hexgen3-warmup.tgz": "945f9bed0d2899d63da7f4fc08a485d214eab7967bef2e2592a30b92677599d6",
+    "runtime-logs/matrix-wildgpt-r085-s305-hexgen2-decode-1.tgz": "1d5c46849fbb1645e453d3be47af1fe4778c36f2409e6b83facaf919cdc42301",
+    "runtime-logs/matrix-wildgpt-r085-s305-hexgen2-decode-2.tgz": "4ea0ebe8f1f29a01daec44f2eb807239cd4661513dde35d39e71eace20111ddf",
+    "runtime-logs/matrix-wildgpt-r085-s305-hexgen2-prefill.tgz": "7d2c9d79a6775fb4d50c39dbae963ff8be17a852a691e90efc34569c18993907",
+    "runtime-logs/matrix-wildgpt-r085-s305-hexgen2-warmup.tgz": "7266ff9cac9a2537b7dd21cddedba06dfe7d1dca5ba9b4e82aeeff58fb97b7cc",
+    "runtime-logs/matrix-wildgpt-r085-s997-hexgen3-decode-1.tgz": "c78fcd5d98a4dbc12ba8188250c812b9c1431fe03e6ef7d3e07cd69a1807471a",
+    "runtime-logs/matrix-wildgpt-r085-s997-hexgen3-decode-2.tgz": "fd5b3c3a1ce45a80690bad2d3e3d57a3cfe1ea13e2df19d850f80f4a530bfe8b",
+    "runtime-logs/matrix-wildgpt-r085-s997-hexgen3-prefill.tgz": "a60ee1135cfceaa2b183479800d51d3e5baa9178223ba5f50c5053959634e910",
+    "runtime-logs/matrix-wildgpt-r085-s997-hexgen3-warmup.tgz": "65ad0313724f33a99b6d33d982063b8beb1899da905eb1f64446ee8f45e4fd5c"
+  }
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "run": "wildgpt-r085-s061",
+    "rate": 0.0124296,
+    "multiplier": 0.85,
+    "seed": 61,
+    "duration": 480,
+    "offered": 7,
+    "order": [
+      "hexgen2",
+      "hexgen3"
+    ],
+    "trace": "workload/wildgpt/measured.jsonl"
+  },
+  {
+    "run": "wildgpt-r085-s305",
+    "rate": 0.0124296,
+    "multiplier": 0.85,
+    "seed": 305,
+    "duration": 480,
+    "offered": 8,
+    "order": [
+      "hexgen3",
+      "hexgen2"
+    ],
+    "trace": "workload/wildgpt/measured-s305.jsonl"
+  },
+  {
+    "run": "wildgpt-r085-s997",
+    "rate": 0.0124296,
+    "multiplier": 0.85,
+    "seed": 997,
+    "duration": 480,
+    "offered": 12,
+    "order": [
+      "hexgen2",
+      "hexgen3"
+    ],
+    "trace": "workload/wildgpt/measured-s997.jsonl"
+  }
+]

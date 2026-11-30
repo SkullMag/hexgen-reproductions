@@ -14,7 +14,12 @@ from torch.profiler import profile, record_function, ProfilerActivity
 
 from einops import rearrange
 
-from transformers.generation import GreedySearchDecoderOnlyOutput, SampleDecoderOnlyOutput
+try:
+    from transformers.generation import GreedySearchDecoderOnlyOutput, SampleDecoderOnlyOutput
+except ImportError:
+    from transformers.generation import GenerateDecoderOnlyOutput
+
+    GreedySearchDecoderOnlyOutput = SampleDecoderOnlyOutput = GenerateDecoderOnlyOutput
 
 
 @dataclass

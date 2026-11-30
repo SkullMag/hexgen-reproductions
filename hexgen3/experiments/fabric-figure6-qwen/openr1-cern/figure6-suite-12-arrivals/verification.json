@@ -1,0 +1,247 @@
+{
+  "benchmark_source_commit": "2346efb27d473174648ae6ca17e26f44fc6ca3b2",
+  "openr1_replay_commit": "335109e",
+  "hexgen3_release": "efa3ed99e4337e5443f5fe4ee8c2fb2c29076de7",
+  "checkpoint_revision": "ec052fda178e241c7c443468d2fa1db6618996be",
+  "slice_name": "figure6-twelve-suite-20261129-024914",
+  "requested_utc": "2026-11-29T02:49:14.625419+00:00",
+  "placement": {
+    "prefill": {
+      "host": "cern-w1",
+      "gpu": "GPU_A40",
+      "data_address": "10.86.6.11",
+      "nic_pci": "0000:08:00.0"
+    },
+    "decode-1": {
+      "host": "cern-w3",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.12",
+      "nic_pci": "0000:08:00.0"
+    },
+    "decode-2": {
+      "host": "cern-w6",
+      "gpu": "GPU_A30",
+      "data_address": "10.86.6.13",
+      "nic_pci": "0000:07:00.0"
+    },
+    "loadgen": {
+      "host": "cern-w5",
+      "gpu": null,
+      "data_address": "10.86.6.14",
+      "nic_pci": "0000:07:00.0"
+    }
+  },
+  "versions": {
+    "prefill": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A40, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    },
+    "decode-1": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A30, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    },
+    "decode-2": {
+      "checkpoint": "5d322584d22c982c73a014afebfbc41072351fa35c837ecae667ae95310931f1",
+      "h2": "2.5.1+cu124 4.51.3 12.4",
+      "nccl": "2.26.5",
+      "gpu": "NVIDIA A30, 580.178.04, 0 MiB",
+      "patch": "b0b44b98eaa8851fba78aa5e131781298a901ac0dceef2573a8ac921838c1c4c",
+      "h3": "0.4.9.post6 2.7.1+cu126 4.54.1 3.3.1 12.6"
+    }
+  },
+  "runtime_checks": {
+    "matrix-wildgpt-r1200-s061-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-wildgpt-r1200-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 23,
+      "smoke_exact_requests": 2,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-openthoughts-r1200-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    },
+    "matrix-openthoughts-r1200-s061-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-numinamath-r1200-s061-hexgen2": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 25,
+      "smoke_exact_requests": 3,
+      "nccl_gdr": {
+        "prefill": true,
+        "decode-1": true,
+        "decode-2": true
+      },
+      "dispatch": {
+        "prefill": "transformers-eager",
+        "decode-1": "routed-single-token",
+        "decode-2": "routed-single-token"
+      }
+    },
+    "matrix-numinamath-r1200-s061-hexgen3": {
+      "smoke_tokens": 25,
+      "smoke_matching_tokens": 23,
+      "smoke_exact_requests": 2,
+      "nccl_gdr": {
+        "decode-1": true,
+        "decode-2": true
+      },
+      "configured_decode_cap": 16,
+      "mooncake_ib": true,
+      "stepmesh_rdma": true
+    }
+  },
+  "outcomes": [
+    {
+      "run": "wildgpt-r1200-s061",
+      "method": "hexgen2",
+      "offered": 36,
+      "window_failures": 0,
+      "failure_types": {}
+    },
+    {
+      "run": "wildgpt-r1200-s061",
+      "method": "hexgen3",
+      "offered": 36,
+      "window_failures": 0,
+      "failure_types": {}
+    },
+    {
+      "run": "openthoughts-r1200-s061",
+      "method": "hexgen2",
+      "offered": 36,
+      "window_failures": 0,
+      "failure_types": {
+        "TimeoutError": 3
+      }
+    },
+    {
+      "run": "openthoughts-r1200-s061",
+      "method": "hexgen3",
+      "offered": 36,
+      "window_failures": 0,
+      "failure_types": {}
+    },
+    {
+      "run": "numinamath-r1200-s061",
+      "method": "hexgen2",
+      "offered": 36,
+      "window_failures": 0,
+      "failure_types": {
+        "TimeoutError": 1
+      }
+    },
+    {
+      "run": "numinamath-r1200-s061",
+      "method": "hexgen3",
+      "offered": 36,
+      "window_failures": 0,
+      "failure_types": {}
+    }
+  ],
+  "output_parity_by_dataset": {
+    "WildGPT": {
+      "completions_on_both": 36,
+      "matching_first_tokens": 36,
+      "identical_output_sequences": 6
+    },
+    "OpenThoughts": {
+      "completions_on_both": 33,
+      "matching_first_tokens": 32,
+      "identical_output_sequences": 3
+    },
+    "OpenR1-Math": {
+      "completions_on_both": 36,
+      "matching_first_tokens": 36,
+      "identical_output_sequences": 4
+    },
+    "NuminaMath": {
+      "completions_on_both": 35,
+      "matching_first_tokens": 34,
+      "identical_output_sequences": 0
+    }
+  },
+  "shared_schedule_sha256": "e95bfb5dc66994e47bfa9459f21309852b6e64a92b84a81ac2979942874dedb7",
+  "openr1_summary_sha256": "633b6baf75a1deadf79a3072179581d9c6d807e6725a54b0bb738971ece4fe5c",
+  "captures_sha256": {
+    "captures/numinamath-r1200-s061-hexgen2.tgz": "5a1b90c297727cf4a0b6167a34170ed2e117e3f91895c22f1f74cda7a74f6840",
+    "captures/numinamath-r1200-s061-hexgen3.tgz": "846a2ba8beb7f62c8a300edac9cbabfd89d9ced415b501fa7966ce36be0f9631",
+    "captures/openthoughts-r1200-s061-hexgen2.tgz": "29f795d6d5c075a3f0611b3ace8460139c2d21ab2a313e5b943043dcc26e3d08",
+    "captures/openthoughts-r1200-s061-hexgen3.tgz": "4f524b871380c6cdf735aefde807d3fa4cee15be6064936f83b5f6ad1e2e4c07",
+    "captures/wildgpt-r1200-s061-hexgen2.tgz": "0f84ce3ec8e619f489d76e172e5fb28c53f5727504e6c4457d20baffc99de23a",
+    "captures/wildgpt-r1200-s061-hexgen3.tgz": "12abe34a8063af193d266d1b90e89926eca05fd7c6e010e47cf34610c88553a7",
+    "runtime-logs/matrix-numinamath-r1200-s061-hexgen2-decode-1.tgz": "59d67b85c144ab2aaa024ed37cd8b8337441be4dc542d1a6a003d9e6ab4f8d0b",
+    "runtime-logs/matrix-numinamath-r1200-s061-hexgen2-decode-2.tgz": "2397e593cf0a41c48967ded8b72365d00deba5f3ff3069ce2ef6cb58ec8cafec",
+    "runtime-logs/matrix-numinamath-r1200-s061-hexgen2-prefill.tgz": "49b56161128a794d86bc889217a8c3321049757f32e43748dbdd93fc08ddf140",
+    "runtime-logs/matrix-numinamath-r1200-s061-hexgen2-warmup.tgz": "b4e7ffc52bf15cab9a8db2adac557fd9d64a33f31579c903da093591e0aa5519",
+    "runtime-logs/matrix-numinamath-r1200-s061-hexgen3-decode-1.tgz": "778d332139a538f3c9b40bfcb136763f55650df644cb59017b05907ba738f587",
+    "runtime-logs/matrix-numinamath-r1200-s061-hexgen3-decode-2.tgz": "a81380eb7cb132afb8b5c31f63305aaa36d02f3cbc0883c00a395490512d4d8b",
+    "runtime-logs/matrix-numinamath-r1200-s061-hexgen3-prefill.tgz": "b24e8004b7101abc12abcd55d67cf488cee33752f9bf1a25e42c7ddf1789cce7",
+    "runtime-logs/matrix-numinamath-r1200-s061-hexgen3-warmup.tgz": "cb75060d7648da991fcd4d2a6b0b8f3ad28e0f5a2a7606f1ed94eadcb3cdb096",
+    "runtime-logs/matrix-openthoughts-r1200-s061-hexgen2-decode-1.tgz": "eb1de125117249e3ee4c43f1d3dc9d433cbd31d5b667f21ad67afa5b9c0ca0d0",
+    "runtime-logs/matrix-openthoughts-r1200-s061-hexgen2-decode-2.tgz": "693d80a3163d073711aa9ca597b8955f6184a65a4e007d403d6d0b82065ba5eb",
+    "runtime-logs/matrix-openthoughts-r1200-s061-hexgen2-prefill.tgz": "6d113e3d1472c366fcef5256f91412ac054ef00b052b9294da8f05e72084ead9",
+    "runtime-logs/matrix-openthoughts-r1200-s061-hexgen2-warmup.tgz": "41cdd2aa48a155c55012cfb18c21a1ef80df46dabecf8a2bba3163671396b185",
+    "runtime-logs/matrix-openthoughts-r1200-s061-hexgen3-decode-1.tgz": "272b3b65b3da560556455e1fd45ccb6a5cf3afcec1912e06d81860763aa8eabb",
+    "runtime-logs/matrix-openthoughts-r1200-s061-hexgen3-decode-2.tgz": "580d5a78c833d380a3c1b1cce2230c7d6bae6a854ac1dad5dd60af4e4220cf06",
+    "runtime-logs/matrix-openthoughts-r1200-s061-hexgen3-prefill.tgz": "6c2f695addbefc747b5abf7397066c9f8462c6f353c42e10c12030b0098d08fd",
+    "runtime-logs/matrix-openthoughts-r1200-s061-hexgen3-warmup.tgz": "e3ac3a192e257377dbfa191a29e53d97f839e562e05d0918cebb3e290a989d11",
+    "runtime-logs/matrix-wildgpt-r1200-s061-hexgen2-decode-1.tgz": "1e09bd908f1e2239a33a02190a6312f1b3a0fb52d95f0f013fb28b47a5025d64",
+    "runtime-logs/matrix-wildgpt-r1200-s061-hexgen2-decode-2.tgz": "8a12c105f15425813d50f113f4e69686828af3272c2c1c855fce7dc213c9a63c",
+    "runtime-logs/matrix-wildgpt-r1200-s061-hexgen2-prefill.tgz": "4bc5339d49798f6d285925405b0527b637cf82cb06cc53a6cc3b1f159aa75d5e",
+    "runtime-logs/matrix-wildgpt-r1200-s061-hexgen2-warmup.tgz": "0f8d1528fba63ccd5ca999635fde1bd694fe8ea09472613ac68cbe0747cbf5a9",
+    "runtime-logs/matrix-wildgpt-r1200-s061-hexgen3-decode-1.tgz": "1a47710e7060ff27f814e565b6a023413667a736f0e0c43cfaca0899e77a17d0",
+    "runtime-logs/matrix-wildgpt-r1200-s061-hexgen3-decode-2.tgz": "7934625f570787fa6fdfa48360f1e81a51ab9ef33e70d495d7090ccc2d0d6e71",
+    "runtime-logs/matrix-wildgpt-r1200-s061-hexgen3-prefill.tgz": "2eb04693e8b5eb4b69878119f4a33acf0f6ad6d8eb1949d53104fdf643dd563c",
+    "runtime-logs/matrix-wildgpt-r1200-s061-hexgen3-warmup.tgz": "4179ecff36e0f70f8c8542d41f7d7f3d776e60b20bf273d42e09f8eaf7f0f455"
+  }
+}

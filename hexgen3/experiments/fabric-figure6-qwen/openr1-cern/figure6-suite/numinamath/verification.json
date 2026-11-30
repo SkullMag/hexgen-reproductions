@@ -1,0 +1,46 @@
+{
+  "matrix-numinamath-r085-s061-hexgen2": {
+    "smoke_tokens": 25,
+    "smoke_matching_tokens": 25,
+    "smoke_exact_requests": 3,
+    "nccl_gdr": {
+      "prefill": true,
+      "decode-1": true,
+      "decode-2": true
+    }
+  },
+  "matrix-numinamath-r085-s061-hexgen3": {
+    "smoke_tokens": 25,
+    "smoke_matching_tokens": 25,
+    "smoke_exact_requests": 3,
+    "nccl_gdr": {
+      "decode-1": true,
+      "decode-2": true
+    },
+    "configured_decode_cap": 16,
+    "mooncake_ib": true,
+    "stepmesh_rdma": true
+  },
+  "matrix-numinamath-r085-s305-hexgen2": {
+    "smoke_tokens": 25,
+    "smoke_matching_tokens": 25,
+    "smoke_exact_requests": 3,
+    "nccl_gdr": {
+      "prefill": true,
+      "decode-1": true,
+      "decode-2": true
+    }
+  },
+  "matrix-numinamath-r085-s997-hexgen3": {
+    "smoke_tokens": 25,
+    "smoke_matching_tokens": 25,
+    "smoke_exact_requests": 3,
+    "nccl_gdr": {
+      "decode-1": true,
+      "decode-2": true
+    },
+    "configured_decode_cap": 16,
+    "mooncake_ib": true,
+    "stepmesh_rdma": true
+  }
+}

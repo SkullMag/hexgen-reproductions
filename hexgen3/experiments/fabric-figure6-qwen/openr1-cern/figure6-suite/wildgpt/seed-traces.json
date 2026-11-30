@@ -1,0 +1,29 @@
+[
+  {
+    "seed": 61,
+    "eligible_range": [
+      0,
+      160
+    ],
+    "trace": "measured.jsonl",
+    "sha256": "c4be1689c938e8c4fe3af219323ab6d07e226296be19595d64d07dcdc461fd8b"
+  },
+  {
+    "seed": 305,
+    "eligible_range": [
+      160,
+      320
+    ],
+    "trace": "measured-s305.jsonl",
+    "sha256": "d461f5238ef9a55cbbbd14bb12bc7bfa47a23451705d555f243bb5d17131702c"
+  },
+  {
+    "seed": 997,
+    "eligible_range": [
+      320,
+      480
+    ],
+    "trace": "measured-s997.jsonl",
+    "sha256": "1f36010a49924fd7c1750fc919b22083a24d20fda8c6cbd70eb777cb93f09a54"
+  }
+]
