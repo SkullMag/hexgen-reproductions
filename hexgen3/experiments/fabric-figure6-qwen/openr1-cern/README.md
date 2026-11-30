@@ -1,5 +1,7 @@
 # OpenR1-Math on the CERN FABRIC slice
 
+For a fresh four-workload replay or a local redraw, start with the [FABRIC reproduction guide](../fabric/README.md). This file records the original CERN experiments and their controls.
+
 This is the first dataset in the scaled Figure 6 reproduction. The physical pool was one NVIDIA A40 and two NVIDIA A30s. FABRIC inventory showed both CERN A40s allocated at the start of this session. The target pool of two A40s and two A30s remains a separate run.
 
 ## Fixed inputs

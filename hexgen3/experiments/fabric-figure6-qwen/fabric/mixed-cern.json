@@ -1,0 +1,78 @@
+{
+  "description": "Measured Figure 6 CERN placement: one A40, two A30s, and a separate CPU load generator.",
+  "nodes": [
+    {
+      "name": "prefill",
+      "site": "CERN",
+      "host": "cern-w1.fabric-testbed.net",
+      "image": "docker_ubuntu_22",
+      "instance_type": "fabric.c8.m64.d100",
+      "components": [
+        {
+          "name": "gpu",
+          "model": "GPU_A40"
+        }
+      ]
+    },
+    {
+      "name": "decode-1",
+      "site": "CERN",
+      "host": "cern-w3.fabric-testbed.net",
+      "image": "docker_ubuntu_22",
+      "instance_type": "fabric.c8.m64.d100",
+      "components": [
+        {
+          "name": "gpu",
+          "model": "GPU_A30"
+        }
+      ]
+    },
+    {
+      "name": "decode-2",
+      "site": "CERN",
+      "host": "cern-w6.fabric-testbed.net",
+      "image": "docker_ubuntu_22",
+      "instance_type": "fabric.c8.m64.d100",
+      "components": [
+        {
+          "name": "gpu",
+          "model": "GPU_A30"
+        }
+      ]
+    },
+    {
+      "name": "loadgen",
+      "site": "CERN",
+      "host": "cern-w5.fabric-testbed.net",
+      "image": "docker_ubuntu_22",
+      "cores": 4,
+      "ram": 16,
+      "disk": 40
+    }
+  ],
+  "networks": [
+    {
+      "name": "qwen-data",
+      "type": "L2Bridge",
+      "subnet": "10.86.6.0/24",
+      "members": [
+        {
+          "node": "prefill",
+          "address": "10.86.6.11"
+        },
+        {
+          "node": "decode-1",
+          "address": "10.86.6.12"
+        },
+        {
+          "node": "decode-2",
+          "address": "10.86.6.13"
+        },
+        {
+          "node": "loadgen",
+          "address": "10.86.6.14"
+        }
+      ]
+    }
+  ]
+}

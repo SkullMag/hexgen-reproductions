@@ -2,6 +2,15 @@
 
 This repository collects the code, protocols, and results for reproducing the HexGen papers.
 
+## Reproduce a result
+
+| Goal | Start here |
+| --- | --- |
+| Regenerate the final Figure 6 from the committed data | [CPU-only figure command](hexgen3/experiments/fabric-figure6-qwen/fabric/README.md#redraw-the-published-figure) |
+| Repeat the mixed and three-A30 measurements on FABRIC | [Prepare inputs, provision, qualify, replay, and analyze](hexgen3/experiments/fabric-figure6-qwen/fabric/README.md) |
+| Work on the code or review a benchmark change | [Repository guide for agents and contributors](AGENTS.md) |
+| Revisit the earlier HexGen and HexGen-2 experiments | [HexGen FABRIC guide](hexgen1/source/deploy/fabric/reproducibility/README.txt) · [HexGen-2 UTAH and CERN records](hexgen2/README.md) |
+
 ## HexGen-3 Figure 6 on FABRIC
 
 We reproduced HexGen-3 Figure 6 on a smaller FABRIC GPU pool with pinned BF16 Qwen1.5-MoE-A2.7B-Chat, a different checkpoint from the paper. Each workload replayed the same 36 frozen requests and arrival times across deployments at 12 arrivals/min over 180 s. The CERN arms used one A40 and two A30s, and the homogeneous HexGen-1 run used three A30s at GATECH. Both sites used GPUDirect RDMA and a separate CPU load generator. [Paper Figure 6][paper]

@@ -1,8 +1,10 @@
 # HexGen-2 versus HexGen-3 on FABRIC
 
+Use the [reproduction guide](fabric/README.md) for commands that start from a clean checkout. The [published four-workload figure](openr1-cern/figure6-suite-12-arrivals-3a30/README.md) uses one A40 plus two A30s on CERN and a separate three-A30 HexGen-1 run on GATECH. Each slice has a dedicated CPU load generator.
+
 This protocol scales the heterogeneous comparison in [HexGen-3 Figure 6](https://openreview.net/pdf?id=fVG57FKBNp) to Qwen1.5-MoE and a smaller GPU pool. The measurements cover static provisioning with autoscaling disabled. The paper reports a 20.3% mean and 25.8% maximum increase in requests per dollar for HexGen-3 over HexGen-2. Its latency-cost bars imply an approximately 14% mean reduction relative to HexGen-2. These values are references for the scaled comparison.
 
-## Inputs and placement
+## Original four-GPU plan
 
 | Input | Planned value |
 | --- | --- |
@@ -13,11 +15,11 @@ This protocol scales the heterogeneous comparison in [HexGen-3 Figure 6](https:/
 | HexGen-2 smoke test | 1 A40 for prefill and 2 A30s for decode, reusing the CERN roles. Start with Qwen layers `[0, 12)` and `[12, 24)` on the two decode stages. |
 | HexGen-3 smoke test | 1 A40 for prefill, 1 A40 for FFN, and 2 A30s for decode attention |
 
-Both systems get the full four-GPU pool in measured runs. Profile and select a static placement for each using pilot traffic, then record it before measured replay. Keep the physical GPUs and links fixed across paired runs. The smoke-test layouts are starting points for profiling.
+The four-GPU proposal called for both systems to use the full pool. Its measured comparison remains pending. The commands in the reproduction guide use the recorded three-GPU placements. In a new placement, keep the physical GPUs and links fixed across paired runs.
 
 ## Bring-up order
 
-1. Recover or port the original FABRIC provisioning and staging helpers. Reuse the [CERN launcher and network checks](../../../hexgen2/experiments/cern-gpudirect-20261109/controller/) to validate GPUDirect on the new reservation. Record the actual GPU-to-rank and NIC mapping, software versions, and measured link bandwidth. Confirm that the HexGen-3 attention-to-FFN path works over the reserved links.
+1. Use the [FABRIC staging and qualification workflow](fabric/README.md). Record the actual GPU-to-rank and NIC mapping, software versions, and measured link bandwidth. Confirm that the HexGen-3 attention-to-FFN path works over the reserved links.
 2. Qualify **HexGen-2 with Qwen first**. Use an authors' Qwen-compatible build if available. Otherwise, port the CERN runtime's model-loading, inference, and KV transfer paths to Qwen and add online request admission. Compare a small set of fixed prompts against a single-model reference and inspect that prefill and decode execute on separate workers. The existing CERN runner provides an offline sanity check with OpenLLaMA-13B.
 3. Qualify **HexGen-3 with the same checkpoint**. Run the same small queue, audit output lengths and correctness, and check that both the prefill-to-decode KV transfer and decode attention-to-FFN transfers occur. Use the same client, prompt tokenization, and generation settings in both arms.
 
