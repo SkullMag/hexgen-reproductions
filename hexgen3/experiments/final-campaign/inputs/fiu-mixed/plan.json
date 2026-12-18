@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "fleet": "fiu-mixed",
+  "owner": "coordinator",
+  "nodes": [
+    {
+      "name": "prefill",
+      "host": "fiu-w4.fabric-testbed.net",
+      "site": "FIU",
+      "image": "docker_ubuntu_22",
+      "cores": 8,
+      "ram": 64,
+      "disk": 500,
+      "components": [
+        {
+          "name": "gpu0",
+          "model": "GPU_TeslaT4"
+        },
+        {
+          "name": "gpu1",
+          "model": "GPU_TeslaT4"
+        }
+      ],
+      "instance_type": "fabric.c8.m64.d500"
+    },
+    {
+      "name": "decode-1",
+      "host": "fiu-w5.fabric-testbed.net",
+      "site": "FIU",
+      "image": "docker_ubuntu_22",
+      "cores": 8,
+      "ram": 64,
+      "disk": 100,
+      "components": [
+        {
+          "name": "gpu0",
+          "model": "GPU_TeslaT4"
+        }
+      ],
+      "instance_type": "fabric.c8.m64.d100"
+    },
+    {
+      "name": "decode-2",
+      "host": "fiu-w1.fabric-testbed.net",
+      "site": "FIU",
+      "image": "docker_ubuntu_22",
+      "cores": 8,
+      "ram": 64,
+      "disk": 100,
+      "components": [
+        {
+          "name": "gpu0",
+          "model": "GPU_RTX6000"
+        }
+      ],
+      "instance_type": "fabric.c8.m64.d100"
+    },
+    {
+      "name": "loadgen",
+      "host": "fiu-w3.fabric-testbed.net",
+      "site": "FIU",
+      "image": "docker_ubuntu_22",
+      "cores": 4,
+      "ram": 16,
+      "disk": 100,
+      "instance_type": "fabric.c4.m16.d100"
+    }
+  ],
+  "networks": [
+    {
+      "name": "qwen-data",
+      "type": "L2Bridge",
+      "subnet": "10.86.6.0/24",
+      "members": [
+        {
+          "node": "prefill",
+          "address": "10.86.6.11"
+        },
+        {
+          "node": "decode-1",
+          "address": "10.86.6.13"
+        },
+        {
+          "node": "decode-2",
+          "address": "10.86.6.14"
+        },
+        {
+          "node": "loadgen",
+          "address": "10.86.6.15"
+        }
+      ]
+    }
+  ],
+  "rank_aliases": {
+    "prefill-1": [
+      "prefill",
+      0
+    ],
+    "prefill-2": [
+      "prefill",
+      1
+    ],
+    "decode-1": [
+      "decode-1",
+      0
+    ],
+    "decode-2": [
+      "decode-2",
+      0
+    ]
+  }
+}

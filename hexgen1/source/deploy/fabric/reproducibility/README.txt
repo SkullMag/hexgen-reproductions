@@ -54,7 +54,7 @@ experiment records. Runtime/source probes default to ~/experiment/env and
 ~/experiment/source/hexgen; adapt GUEST_SCRIPT for a different guest installation.
 
 4. Rebuild raw latency ECDFs for one experiment or a batch:
-  "$PY" "$TOOLS/plot_ecdf.py" "$TOOLS/results/2026-10-13"
+  "$PY" "$TOOLS/plot_ecdf.py" /path/to/your/experiment
 
 Each experiment needs homogeneous.json and heterogeneous.json, with a requests list
 of success and latency_seconds fields (a bare request list also works). manifest.json
@@ -67,24 +67,6 @@ Ties form a single jump. Curves are not smoothed or truncated.
 Each experiment receives latency-ecdf.png/.svg/.csv. The batch receives an overview,
 counts, versions and input/script hashes. Inputs are unchanged. Individual x-axis
 limits use each setting's full range; all y-axes use the same probability scale.
-
-Included measured results (100 requests per arm, 1,200 total; all successful):
-  32 output tokens at 1 request/s
-  64 output tokens at 0.5 requests/s
-  128 output tokens at 0.125, 0.25, 0.5 and 1 request/s
-These are the saved Oct 13 LMSYS/Poisson pilot results, using OpenLLaMA 13B, FP16,
-FlashAttention and the two-replica placements above. The arms ran sequentially.
-The public JSON files retain only success and latency; prompts, outputs, controller
-paths and management addresses are omitted. resources.txt/.json label historical
-evidence, requested capacity, source hashes and unrecorded fields. They are not fresh
-hardware probes or proof of active reservations. Historical GPU UUIDs and complete
-CPU/FIM allocation details were not recorded and cannot be recovered retrospectively.
-The exporter binds published numeric result hashes to the original saved result hashes.
-
-These are a scaled pilot, not an equal-budget reproduction of the paper's 70B setup.
-No equal rental budget has been established for the GPU mixes. End-to-end latency
-also includes the native asynchronous callback/transport path; buffered callbacks
-can affect the distribution under load. The ECDF alone does not isolate GPU speed.
 
 To export another copy from the original historical result/inventory schema:
   "$PY" "$TOOLS/export_results.py" /path/to/original/results /path/to/NEW-export

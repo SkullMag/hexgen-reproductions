@@ -219,18 +219,7 @@ rank logs outside Git for independent verification.
 - Memory: maximum per-request PyTorch allocation on either GPU, including its
   model shard; not total process/device VRAM.
 
-The archived base was 1.1642241477966309 seconds. All 3,500 full-suite requests
-succeeded, but high offered rates accumulated minutes of delay. See [RESULTS.md](RESULTS.md).
-The [published Red artifacts](results/2026-09-21-rtx6000-red/) include all seven
-per-rate measurement folders, the overview, provenance and a 22-file ZIP.
-Public CSVs omit prompt text; the original local experiment export retains it.
-The published folders are renumbered in run order; their historical request IDs
-remain unchanged for traceability. The frozen original evidence keeps its original
-names. The current controller/finalizer use sequential numbering for fresh runs.
-One finite trial per rate supplies no repeat-trial confidence intervals. Do not
-infer that 4 RPS is faster than 2 RPS from the median alone, or assign a precise
-queue/transport delay breakdown that was not instrumented. After collection, stop
-only the experiment processes and remove only its recorded temporary rules.
+Keep the local captures and plots under your run directory. Repeat each rate to estimate variation.
 
 ## Validation for this PR
 

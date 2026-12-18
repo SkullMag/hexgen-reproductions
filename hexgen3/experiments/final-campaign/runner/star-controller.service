@@ -1,0 +1,18 @@
+[Unit]
+Description=FP16 HexGen sequential replay
+Wants=network-online.target star-data.service
+After=network-online.target star-data.service
+StartLimitIntervalSec=3600
+StartLimitBurst=5
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/star-campaign
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=/home/ubuntu/star-campaign/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+UMask=0077
+ExecStart=/home/ubuntu/star-campaign/.venv/bin/python -u /home/ubuntu/star-campaign/source/hexgen3/experiments/final-campaign/runner/guest_driver.py /home/ubuntu/star-campaign/inputs/runner.json
+Restart=no
+RestartSec=40
+[Install]
+WantedBy=multi-user.target

@@ -11,3 +11,35 @@ fabric_rc
 *.whl
 /runs/
 /artifacts/
+
+# FABRIC access and local controller configuration
+token.json
+tokens.json
+**/fabric_config/
+**/private/
+ssh_config
+slice_key
+bastion_key
+
+# Generated experiments belong under runs/ or artifacts/, never in source trees.
+**/results/
+**/captures/
+**/telemetry/
+**/evidence/
+**/attempts/
+**/reports/
+**/raw.tar.zst
+**/trace.jsonl
+**/requests.jsonl
+**/outcomes.csv
+**/run-ledger.csv
+**/archive-index.json
+**/reservation.json
+**/qualification-result*.json
+**/rate-summary.csv
+**/paired-results.csv
+**/commands.log
+/hexgen1/source/deploy/nrp/analysis/13b_comparison.*
+/hexgen1/source/deploy/nrp/analysis/13b_latency.json
+/hexgen3/experiments/final-campaign/inputs/frozen/*
+!/hexgen3/experiments/final-campaign/inputs/frozen/index.json

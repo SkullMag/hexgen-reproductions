@@ -1,0 +1,38 @@
+--- a/runtime/python/sglang/srt/layers/quantization/unquant.py
++++ b/runtime/python/sglang/srt/layers/quantization/unquant.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import importlib
++import os
+ from typing import TYPE_CHECKING, Callable, List, Optional
+
+ import torch
+@@ -129,6 +130,11 @@
+     def __init__(self, use_triton_kernels: bool = False):
+         super().__init__()
+         self.use_triton_kernels = use_triton_kernels
++        self.use_turing_native_moe = (
++            os.getenv("HEXGEN_TURING_NATIVE_MOE") == "1"
++            and torch.cuda.is_available()
++            and torch.cuda.get_device_capability() == (7, 5)
++        )
+
+         self.triton_kernel_moe_forward = None
+         if torch.cuda.is_available() and has_triton_kernels:
+@@ -236,6 +242,15 @@
+         routed_scaling_factor: Optional[float] = None,
+     ) -> torch.Tensor:
+
++        if self.use_turing_native_moe:
++            from sglang.srt.layers.moe.fused_moe_native import moe_forward_native
++
++            return moe_forward_native(
++                layer, x, topk_output, activation=activation,
++                apply_router_weight_on_input=apply_router_weight_on_input,
++                inplace=inplace, no_combine=no_combine,
++                routed_scaling_factor=routed_scaling_factor,
++            )
+         if self.use_triton_kernels:
+             return self.triton_kernel_moe_forward(
+                 hidden_states=x,

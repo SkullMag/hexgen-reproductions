@@ -1,22 +1,17 @@
 # Reproduce Figure 6 on FABRIC
 
-The published figure is a **scaled reproduction** using BF16 Qwen1.5-MoE-A2.7B-Chat at commit `ec052fda178e241c7c443468d2fa1db6618996be`. The mixed arm uses one A40, two A30s, and a CPU load generator. The homogeneous arm uses three A30s and its own CPU load generator. Both use a private L2Bridge and GPUDirect RDMA. The two-A40/two-A30 proposal and four-A30 replica reservation have no measured results. [Experimental record](../openr1-cern/README.md)
+This scaled experiment uses BF16 Qwen1.5-MoE-A2.7B-Chat at commit `ec052fda178e241c7c443468d2fa1db6618996be`. The mixed slice uses one A40, two A30s and a CPU load generator. The homogeneous slice uses three A30s and its own CPU load generator. Both use a private L2Bridge and GPUDirect RDMA.
 
 Run the commands below from the repository root. Use a new directory under `runs/` for each attempt.
 
-## Redraw the published figure
-
-No GPU, FABRIC credentials, datasets, or weights are required. This command renders the four archived CSVs using the published GPU cost proxy.
+## Install the controller
 
 ```bash
 python3.12 -m venv .venv-figure6
 source .venv-figure6/bin/activate
 python -m pip install matplotlib==3.11.2
 FAB=hexgen3/experiments/fabric-figure6-qwen/fabric
-MPLBACKEND=Agg python "$FAB/report.py" --output runs/figure6-archived.png
 ```
-
-The [archived comparison](../openr1-cern/figure6-suite-12-arrivals-3a30/README.md) records the placement, summaries and scope. The [protocol](../README.md) also links the earlier pilot, load sweep, and batching control.
 
 ## Prepare the replay inputs
 
@@ -36,7 +31,7 @@ python "$FAB/prepare-inputs.py" "$MIXED/inputs"
 python "$FAB/prepare-inputs.py" "$HOM/inputs" --traces "$MIXED/inputs"
 ```
 
-If Hugging Face restricts access to a dataset, accept its access terms on your account and set `HF_TOKEN` in your shell. `--shards DIRECTORY` accepts local `wildgpt.parquet`, `openthoughts.parquet`, and `numinamath.parquet` files from the exact revisions in the [workload manifests](../openr1-cern/figure6-suite/). `--traces DIRECTORY` accepts a previously prepared `workload/` tree. Both options enforce the archived hashes. A subset can run on the GPUs, while the final four-panel report needs all four workloads.
+If Hugging Face restricts access to a dataset, accept its access terms on your account and set `HF_TOKEN` in your shell. `--shards DIRECTORY` accepts local `wildgpt.parquet`, `openthoughts.parquet`, and `numinamath.parquet` files from the exact revisions in the [workload manifests](../openr1-cern/figure6-suite/). `--traces DIRECTORY` accepts a previously prepared `workload/` tree. Both options enforce the pinned input hashes. A subset can run on the GPUs, while the final four-panel report needs all four workloads.
 
 ## Make a slice
 
@@ -93,7 +88,7 @@ python "$FAB/run.py" replay --run-dir "$RUN"
 - **Qualify** probes all six directed GPU links and checks NCCL GPUDirect evidence. On the mixed slice, HexGen-2 also compares the transferred-cache decode against a colocated BF16 reference before the HTTP tests. Every measured backend must match the [25 frozen reply tokens](smoke-tokens.json) before replay. The reference was recovered from both recorded HexGen-1 smoke runs, which matched fixed HexGen-2.
 - **Replay** uses the recorded HexGen-2/3 arm order per workload, then runs mixed HexGen-1. The homogeneous slice runs HexGen-1 only. Each arm gets fresh workers and a smoke replay. The CPU node runs the timed replay independently of the SSH connection. The controller collects raw captures and per-rank logs under `captures/`. A completed benchmark can include timed-out requests. An incomplete capture stops the workflow.
 
-Keep one controller per slice. The scripts expect fresh, dedicated guests and reuse the measured port numbers. Archived HexGen-2/3 runs sometimes kept an already warmed runtime between adjacent workloads. The new runner starts fresh workers for each arm. Preserve `placement.json`, `staged.json`, `qualified.json`, `commands.log`, and the capture archives for results you intend to compare.
+Keep one controller per slice. The scripts expect fresh, dedicated guests and reuse the measured port numbers. The runner starts fresh workers for each arm. Preserve `placement.json`, `staged.json`, `qualified.json`, `commands.log`, and the capture archives for results you intend to compare.
 
 Use the controller for SSH diagnostics.
 
@@ -112,6 +107,6 @@ MPLBACKEND=Agg python "$FAB/report.py" --mixed-run "$MIXED" --homogeneous-run "$
   --output runs/figure6-new.png
 ```
 
-The report verifies the schedules, traces and paired request identities, joins the four arms and writes the figure plus `figure6-new-tables/`. It uses the archived rent proxy of USD 1.27/hr and USD 0.96/hr unless you supply `--costs` with the same JSON schema. Throughput counts successful completions within 180 seconds. P99 uses successful requests including the drain, so report failures and sample count alongside it. Requests per dollar scale by the inverse hourly rate. P99 cost scales by the hourly rate. Both rows are relative to the fixed HexGen-2 arm.
+The report verifies the schedules, traces and paired request identities, joins the four arms and writes the figure plus `figure6-new-tables/`. It uses the configured rent proxy of USD 1.27/hr and USD 0.96/hr unless you supply `--costs` with the same JSON schema. Throughput counts successful completions within 180 seconds. P99 uses successful requests including the drain, so report failures and sample count alongside it. Requests per dollar scale by the inverse hourly rate. P99 cost scales by the hourly rate. Both rows are relative to the fixed HexGen-2 arm.
 
 When collection is complete, close the slices you submitted in the FABRIC portal and confirm that their reservations are closed. Keep credentials, private placement receipts, checkpoint weights, and raw logs outside Git.

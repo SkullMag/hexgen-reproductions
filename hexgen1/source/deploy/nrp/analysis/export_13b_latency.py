@@ -1,5 +1,6 @@
 """Export only latency values from the verified 13B NRP S3 runs."""
 
+import argparse
 import hashlib
 import json
 import math
@@ -9,14 +10,16 @@ import boto3
 from botocore.config import Config
 
 
-RUNS = {
-    "homogeneous": ("13b-a10-full-001", "centralized-13b-a10-east"),
-    "heterogeneous": ("13b-hetero-ada-smoke-001", "decentralized-13b-a10-rtx5000"),
-}
 RATES = [0.125, 0.25, 0.5, 1.0, 2.0, 4.0]
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--homogeneous", required=True)
+    parser.add_argument("--heterogeneous", required=True)
+    args = parser.parse_args()
+    runs = {"homogeneous": (args.homogeneous, "centralized-13b-a10-east"),
+            "heterogeneous": (args.heterogeneous, "decentralized-13b-a10-rtx5000")}
     bucket = os.environ["S3_BUCKET"]
     s3 = boto3.client(
         "s3",
@@ -28,7 +31,7 @@ def main():
         return s3.get_object(Bucket=bucket, Key=key)["Body"].read()
 
     output = {"source_bucket": bucket, "runs": {}}
-    for label, (run_id, variant) in RUNS.items():
+    for label, (run_id, variant) in runs.items():
         prefix = f"hexgen-nrp/{run_id}/{variant}/"
         keys = [
             item["Key"]

@@ -37,75 +37,7 @@ left waiting for capacity to appear unattended.
 
 `centralized-13b-a10-east.yaml` runs the same 13B checkpoint on two A10s on
 one East node. It mounts the already-complete West CephFS PVC read-only. A
-CPU-only mount test from an East A10 node verified the conversion marker and
-prompt bank were readable. An October 4 attempt to convert a second copy on
-East CephFS stalled on storage reads, so the incomplete East PVC was removed.
-The [October 4 A10 trial](validation/homogeneous-13b-2026-10-04/README.md)
-completed all six rates with 600/600 successful measured requests and verified
-raw S3 results.
-
-The published image currently contains an older sequential client that calls
-the proxy inference route. `run.py` mounts the current `client.py` from a
-run-specific ConfigMap into client Jobs so the fixed direct route and frozen
-Poisson rate sweep run with the pinned worker image. Use `--client-node` when a
-verified client node has the image cached; the October 4 trial used
-`usra-sti-01.uah.edu` after an Internet2 node spent several minutes pulling
-the image. Record the actual GPU site
-and distinct S3 variant prefix. This is an alternative 13B homogeneous trial,
-not a 70B comparison arm.
-
-`decentralized-13b-a10-rtx5000.yaml` is the two-site 13B heterogeneous
-trial ([validation record](validation/heterogeneous-13b-2026-10-04/README.md)).
-It places one A10 at MGH in US East and one RTX 5000 Ada at UCSC in US
-West, with 16 and 24 layers respectively. Each worker mounts the same pinned
-13B checkpoint and prompt bank from `hexgen-model-west-13b` without moving
-model bytes through the submitting computer. Both cards passed packed-QKV and
-packed-KV FlashAttention 2.0.8 kernel probes with this image. The client uses
-the same East node, seed, rates, prompt bank, output length, and image as the
-completed two-A10 homogeneous run. The heterogeneous pair has 56 GiB total
-VRAM versus 48 GiB for the homogeneous pair, and the cross-region pipeline
-adds network latency. Report these differences alongside any latency chart;
-this is an exploratory placement comparison, not a cost-matched reproduction
-of the paper's independently placed replicas. The full six-rate heterogeneous
-sweep completed with 600/600 successful measured requests and verified raw
-S3 records; the validation record reports the latency and cleanup. The
-[13B comparison figure](analysis/README.md) overlays both arms' SLO-attainment
-curves at the same six offered rates, using linear axes and absolute deadlines.
-
-The [two-replica 13B fleet comparison](validation/fleet-13b-2026-10-04/README.md)
-corrects the placement mismatch: each complete replica stays on one node,
-with the heterogeneous fleet's two replicas in East and West. It uses two
-2×A10 replicas at MGH versus one 2×A10 at MGH plus one 2×RTX 3090 in West.
-Both have two replicas, 96 GiB nominal VRAM, and a $4.024/hour AWS proxy
-GPU budget. `fleet_13b.py` renders isolated Services/Jobs and round-robin
-client routing for either arm; `fleet-13b-probes.yaml` provides a short
-simultaneous scheduler gate. October 4 probes could not place the needed
-cards. An October 5 homogeneous fleet smoke passed, but the West GPU pair was
-lost before the heterogeneous smoke; see the linked fleet validation record.
-**No full paired fleet sweep has run.** Rerun the homogeneous arm when the
-paired fleet becomes schedulable; the earlier one-replica result is not its
-comparable baseline.
-The current 13B fleet Jobs and placement probes leave the priority class
-unset (NRP priority 0). An [October 6 scheduler check](validation/fleet-13b-2026-10-06/README.md)
-found neither complete fleet gate schedulable even at that priority.
-
-**Current placement status (2026-10-03):** The host pinned in the 70B
-manifests is absent from the live node list. The latest
-[scheduler check](validation/placement-2026-10-03/README.md) found no
-schedulable placement among the tested four-A6000, eight-A10, eight-3090,
-four-L40/L40S, twelve-A4000, two-A6000-plus-two-A40, or
-four-A10-plus-four-3090 layouts. Do not apply
-the pinned 70B manifests unchanged; select and test live hosts first. No 70B
-performance result was produced by that check.
-
-This is a small, capacity-matched comparison built on the native HexGen/OCF
-path. It contains one image, a centralized four-A6000 Job, and a geographically
-separated three-A6000 plus two-A10 layout. Both arms use one FP16 Llama 2 70B
-replica, the same frozen prompts and Poisson arrival trace, and the same S3
-record format. The [70B staging run](validation/homogeneous-70b-2026-09-27/README.md)
-completed on NRP. A [September 28 homogeneous 70B attempt](validation/homogeneous-70b-2026-09-28/README.md)
-validated one debug-mode request on four A6000s, but the six-rate benchmark
-was blocked by intermittent CUDA and GPU device-plugin failures.
+mount test should confirm the conversion marker and prompt bank are readable. See the [analysis scripts](analysis/README.md) to plot your own data.
 
 ## Layout
 
@@ -167,13 +99,6 @@ builds its rotary and fused-dense helpers from the same release. The selected
 RTX A6000 and A10 GPUs both have [CUDA compute capability 8.6](https://developer.nvidia.com/cuda/gpus), within the
 release's Ampere support. Do not schedule this image's FlashAttention path on
 Turing GPUs such as the Quadro RTX 6000.
-
-On one NRP RTX A6000, the pinned OpenLLaMA 7B v2 checkpoint completed a
-FlashAttention-enabled request after both packed-QKV and packed-KV CUDA kernel
-probes passed. A subsequent [two-site 7B validation](validation/two-site-7b-2026-09-27/README.md)
-completed two requests across an RTX A6000 at UNL and an A10 at MGH with
-identical generated token IDs on both ranks. These validate the small model
-paths; the 70B layouts above still need complete benchmark runs.
 
 ## Build
 

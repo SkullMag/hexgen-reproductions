@@ -167,5 +167,4 @@ the same FABlib controller configuration, obtain that exact slice with
 bulk deletion operation. Save the request time and ID, then query the same ID
 using a fresh manager (including closed slices) until its state is `Dead`.
 Deletion is asynchronous: a successful request alone does not confirm release.
-The completed pilot's request and final `Dead` state are in
-[`resource-release.json`](../evidence/2026-10-19/resource-release.json).
+Save the deletion receipt in your private run directory.

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "frozen_index_sha256": "9a71c76e247cde8eeefa44fce7d9de870d2d4ea3d59412fc13255d53c85bc73c",
+  "queue_sha256": "5a1e8ba86e3f8343c8a2fed1cc1e382fd78387a4cedf20ee95bf57e4c4d620c8",
+  "seed": 20261202,
+  "base_case_id": "W1-r12-s20261202",
+  "unique_workloads": 13,
+  "enrolled_run_count": 39,
+  "scheduled_requests": 3324
+}

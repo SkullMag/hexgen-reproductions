@@ -1,0 +1,124 @@
+--- a/runtime/python/sglang/srt/campaign_trace.py
++++ b/runtime/python/sglang/srt/campaign_trace.py
+@@ -53,11 +53,15 @@
+         sink.scoped('microbatch_membership', **(micro | {'request_ids': plan[1][slice(*indices)]}))
+ 
+ 
+-def exchange(action, direction, tensor, started):
++def exchange(action, direction, tensor, started, wire):
+     if plan is None or micro is None:
+         return
+     trace_id = f"{micro['microbatch_id']}:{micro['layer']}:{direction}"
+     spans.append({'transfer_id': trace_id, 'layer': micro['layer'], 'microbatch_id': micro['microbatch_id'],
++                  # The logical ID can differ across schedulers when an FFN batch arrives out of order.
++                  'wire_transfer_id': f'stepmesh:{wire[0]}:{wire[1]}:{direction}' if wire is not None else None,
++                  'stepmesh_push_key': wire[0] if wire is not None else None,
++                  'stepmesh_key_generation': wire[1] if wire is not None else None,
+                   'action': action, 'direction': direction, 'payload_bytes': tensor.numel() * tensor.element_size(),
+                   'start_monotonic_ns': started, 'end_monotonic_ns': time.monotonic_ns()})
+ 
+--- a/runtime/python/sglang/srt/layers/afd.py
++++ b/runtime/python/sglang/srt/layers/afd.py
+@@ -274,6 +274,9 @@
+ class StepMeshTensorCommunicator(FifoTensorCommunicator):
+     def __init__(self, afd_perspective: AFDPerspective):
+         self.perspective = afd_perspective
++        self.campaign_key_uses = {}
++        self.campaign_ffn_replies = []
++        self.campaign_wire = None
+ 
+         super().__init__()
+ 
+@@ -473,6 +476,13 @@
+         atexit.register(cleanup_on_exit)
+ 
+ 
++    def campaign_wire_key(self, key):
++        # The attention owner reuses a key only after the previous pull returned.
++        key = int(key)
++        generation = self.campaign_key_uses.get(key, 0) + 1
++        self.campaign_key_uses[key] = generation
++        return key, generation
++
+     def attn_send(self, x):
+         if self.f is None:
+             raise RuntimeError("StepMesh connection not initialized. This should only be called from TP0.")
+@@ -509,6 +519,9 @@
+                     [t.pull_key])
+ 
+         t.h = h
++        if ctrace.sink.directory:
++            t.campaign_wire = self.campaign_wire_key(t.push_key)
++            self.campaign_wire = t.campaign_wire
+ 
+         with nvtx_range("afd.attn_send.append_waits"):
+             self.waits.append(t)
+@@ -519,6 +532,8 @@
+         
+         with nvtx_range("afd.attn_recv.pop_waits"):
+             t = self.waits.pop(0)
++            if ctrace.sink.directory:
++                self.campaign_wire = t.campaign_wire
+         
+         with nvtx_range("afd.attn_recv.wait"):
+             self.f.wait(t.h)
+@@ -565,6 +580,8 @@
+         
+         with nvtx_range("afd.ffn_send.pop_comm_id"):
+             c = self.comm_ids.pop(0)
++            if ctrace.sink.directory:
++                self.campaign_wire = self.campaign_ffn_replies.pop(0)
+         
+         with nvtx_range("afd.ffn_send.respond"):
+             try:
+@@ -659,6 +676,9 @@
+             key = batches[0][2][0]
+             handler = batches[0][0]
+             self.comm_ids.append(handler)
++            if ctrace.sink.directory:
++                self.campaign_wire = self.campaign_wire_key(key)
++                self.campaign_ffn_replies.append(self.campaign_wire)
+ 
+         with nvtx_range("afd.ffn_recv.buffer_management"):
+             if self.register_buf.get(key) == None:
+@@ -717,7 +737,7 @@
+         started = ctrace.time.monotonic_ns()
+         attn = self.perspective == AFDPerspective.AFD_PERSPECTIVE_ATTN
+         tensor = self.attn_recv() if attn else self.ffn_recv()
+-        ctrace.exchange("receive", "ffn-to-attn" if attn else "attn-to-ffn", tensor, started)
++        ctrace.exchange("receive", "ffn-to-attn" if attn else "attn-to-ffn", tensor, started, self.campaign_wire)
+         return tensor
+ 
+     def send_tensor(self, x: torch.Tensor):
+@@ -727,7 +747,7 @@
+             self.attn_send(x)
+         else:
+             self.ffn_send(x)
+-        ctrace.exchange("send", "attn-to-ffn" if attn else "ffn-to-attn", x, started)
++        ctrace.exchange("send", "attn-to-ffn" if attn else "ffn-to-attn", x, started, self.campaign_wire)
+ 
+     def cleanup(self):
+         """Cleanup StepMesh scheduler process and RDMA resources."""
+--- a/runtime/python/sglang/srt/layers/moe/fused_moe_triton/layer.py
++++ b/runtime/python/sglang/srt/layers/moe/fused_moe_triton/layer.py
+@@ -617,10 +617,17 @@
+             return
+ 
+     def forward(self, hidden_states: torch.Tensor, topk_output: TopKOutput):
+-        if ctrace.sink.detail and ctrace.plan is not None and hasattr(topk_output, "topk_ids"):
+-            selected = topk_output.topk_ids.detach().flatten().cpu().tolist()
++        if (ctrace.sink.detail and ctrace.plan is not None
++                and ctrace.os.environ.get("HEXGEN_PROFILE_REQUEST_ID") in ctrace.plan[1]
++                and hasattr(topk_output, "topk_ids")):
+             from collections import Counter
+-            ctrace.sink.scoped("expert_routes", logical_expert_assignments=dict(Counter(selected)),
++            ids = topk_output.topk_ids.detach()
++            counts = Counter(ids.flatten().cpu().tolist())
++            ctrace.sink.scoped("expert_routes", layer_id=self.layer_id,
++                               logical_expert_assignments=dict(counts), routed_id_shape=list(ids.shape),
++                               logical_experts=self.num_experts, local_experts=self.num_local_experts,
++                               tensor_parallel_rank=self.tp_rank, tensor_parallel_size=self.tp_size,
++                               expert_parallel_rank=self.ep_rank, expert_parallel_size=self.ep_size,
+                                microbatch=ctrace.micro)
+         with nvtx_range(f"FusedMoE.forward[layer={self.layer_id}]"):
+             assert self.quant_method is not None
