@@ -12,7 +12,7 @@ import torch
 import torch.distributed as dist
 from .comparison_model import NativeStage
 from .transport import send_packet,recv_packet
-from . import fa_adapter
+from . import fa_adapter, campaign_events
 from .record import digest
 from .comparison_fence import LaunchFence
 from .nccl_runtime import runtime_version,mapped_libraries
@@ -25,6 +25,20 @@ def stamp():return {'utc_ns':time.time_ns(),'monotonic_ns':time.monotonic_ns()}
 class Journal:
     def __init__(self,path):self.path=path;self.lock=threading.Lock()
     def write(self,event,**data):
+        if campaign_events.directory:
+            normalized = {}
+            if 'id' in data:
+                normalized['request_id'] = data['id']
+            if 'ids' in data:
+                normalized['request_ids'] = data['ids']
+                normalized['batch_id'] = campaign_events.batch_id(data['ids'])
+            if event in ('kv_send_complete', 'kv_receive_complete'):
+                sending = event == 'kv_send_complete'
+                source, target = (data['rank'], data['peer']) if sending else (self.peer, data['rank'])
+                normalized['transfer_id'] = f"{normalized['batch_id']}:kv:{source}>{target}"
+                normalized.update(source_rank=source, target_rank=target)
+            canonical = 'server_completion' if event == 'request_complete' else event
+            campaign_events.emit(canonical, **(data | normalized | {'rank': self.rank, 'stage': self.phase}))
         with self.lock,self.path.open('a') as f:f.write(json.dumps({'event':event,**data,**stamp()},allow_nan=False)+'\n');f.flush()
 
 class Service:
@@ -42,6 +56,7 @@ class Service:
             self.peer, self.cross, self.readiness, _ = self.cache_links[0]
         self.ordering=ordering;self.fence=LaunchFence();self.compute_epoch=0;self.transfer_epoch=0
         self.output=args.output;self.journal=Journal(args.output/f'rank-{self.rank}-events.jsonl')
+        self.journal.rank, self.journal.phase, self.journal.peer = self.rank, args.phase, self.peer
         self.jobs=queue.Queue();self.pending={};self.pending_lock=threading.Lock();self.stash=collections.deque()
         # One active decode plus one prefetched prefix. Synchronize only the
         # compute stream: a device-wide sync would wait for the next blocked recv.
@@ -241,8 +256,22 @@ class Service:
 
     def infer(self,meta,tensors=None,event=None):
         ids=meta['ids'];count=meta['max_new_tokens'];length=meta['input_tokens'];batch=len(ids)
+        if campaign_events.directory:
+            campaign_events.bind(batch_id=campaign_events.batch_id(ids), request_ids=ids,
+                                 rank=self.rank, stage=self.args.phase)
+            campaign_events.scoped('batch_membership', actual_batch_size=batch,
+                                   actual_input_tokens=batch * length, padded_input_tokens=batch * length,
+                                   output_budget_tokens_per_request=count, active_sequences=batch,
+                                   admission_queue_depth=self.jobs.qsize() + len(self.stash),
+                                   decode_inbox_depth=self.inbox.qsize())
+            if meta.get('receiver'):
+                ready_ns = meta['receiver']['completed']['monotonic_ns']
+                campaign_events.scoped('decode_admission', kv_ready_to_decode_ns=time.monotonic_ns() - ready_ns)
         torch.cuda.reset_peak_memory_stats();calls=dict(fa_adapter.CALLS);queued=stamp();token_stamps=[]
         self.model.audit_context={'ids':ids,'input_tokens':length}
+        if campaign_events.logits_directory:
+            self.model.audit_directory = Path(campaign_events.logits_directory) / f'rank-{self.rank}'
+            self.model.audit_directory.mkdir(parents=True, exist_ok=True)
         if tensors is None and self.args.phase=='prefill':self.send_credit.acquire()
         started=stamp();restore_ms=0.
         def callback(token):
@@ -329,7 +358,12 @@ class Service:
             def reply(self,status,data):
                 raw=json.dumps(data,allow_nan=False).encode();self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);self.wfile.flush()
             def do_GET(self):
-                if self.path=='/health':self.reply(200,{'ready':service.ready,'rank':service.rank,'phase':service.args.phase,'errors':service.errors,'pending':len(service.pending)})
+                if self.path=='/health':
+                    with service.pending_lock:
+                        pending = len(service.pending)
+                        unfinished = [rid for rid, job in service.pending.items() if not job['done'].is_set()]
+                    self.reply(200,{'ready':service.ready,'rank':service.rank,'phase':service.args.phase,
+                                    'errors':service.errors,'pending':pending,'pending_unfinished':len(unfinished),'pending_unfinished_ids':unfinished})
                 else:self.reply(404,{'error':'unknown path'})
             def do_POST(self):
                 try:
@@ -345,7 +379,9 @@ class Service:
                     if type(count) is not int or count<1 or len(values)+count>service.model.hf.max_position_embeddings:raise ValueError('Context/output bound')
                     with service.pending_lock:
                         if data['id'] in service.pending:raise ValueError('Duplicate id')
-                        if sum(not j['done'].is_set() for j in service.pending.values())>=service.args.max_pending:self.reply(429,{'error':'bounded pending queue full'});return
+                        if sum(not j['done'].is_set() for j in service.pending.values())>=service.args.max_pending:
+                            service.journal.write('admission_rejected',id=data['id'],limit=service.args.max_pending)
+                            self.reply(429,{'error':'bounded pending queue full'});return
                         job=dict(data,done=threading.Event(),received=stamp());service.pending[data['id']]=job
                     service.journal.write('request_received',id=data['id'],input_ids=values,max_new_tokens=count,received=job['received'])
                     service.jobs.put(job)
@@ -370,6 +406,7 @@ def main():
     p.add_argument('--bind',required=True);p.add_argument('--port',type=int,default=8120);p.add_argument('--max-batch',type=int,default=2)
     p.add_argument('--batch-wait-ms',type=float,default=10);p.add_argument('--max-pending',type=int,default=512);p.add_argument('--request-timeout',type=float,default=1800)
     p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--dtype', choices=['bfloat16', 'float16'], help='Qwen parameter and activation precision')
     p.add_argument('--three-rank-qwen', action='store_true')
     p.add_argument('--reference-qwen-moe', action='store_true',
                    help='Use Transformers eager expert dispatch during Qwen decode')
@@ -382,6 +419,8 @@ def main():
     torch.manual_seed(123);torch.cuda.manual_seed_all(123);torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
     model_dir = Path(args.model_dir)
     model_config = json.loads((model_dir / 'config.json').read_text())
+    if args.dtype is None:
+        args.dtype = 'bfloat16' if model_config.get('model_type') == 'qwen2_moe' else 'float16'
     world_size = 3 if args.three_rank_qwen else 4
     if int(os.environ['WORLD_SIZE']) != world_size:
         p.error(f'This topology requires WORLD_SIZE={world_size}')
@@ -425,15 +464,17 @@ def main():
                 topology = (1, 1, 2, [(0, links[link], readiness[link], None)])
         model = QwenStage(
             model_dir, start, stop, max_batch=args.max_batch, device=f'cuda:{device}',
-            fast_moe_decode=not args.reference_qwen_moe and args.phase != 'prefill',
+            dtype=getattr(torch, args.dtype), fast_moe_decode=not args.reference_qwen_moe and args.phase != 'prefill',
         )
         source_name = 'download-source.json'
     else:
+        if args.dtype != 'float16':
+            p.error('The OpenLLaMA adapter requires float16')
         model=NativeStage(args.model_dir,rank%2,args.method,args.baseline_root,max_batch=args.max_batch)
         source_name = 'verified-source.json'
-    identity={'rank':rank,'method':args.method,'stage':stage_rank,'config':digest(model_dir/'config.json'),'origin':digest(model_dir/source_name)}
+    identity={'rank':rank,'method':args.method,'stage':stage_rank,'dtype':args.dtype,'config':digest(model_dir/'config.json'),'origin':digest(model_dir/source_name)}
     identities=[None]*world_size;dist.all_gather_object(identities,identity,group=final)
-    if any(i['method']!=args.method or i['config']!=identity['config'] or i['origin']!=identity['origin'] for i in identities):raise ValueError('Worker model/method identity mismatch')
+    if any(i['method']!=args.method or i['dtype']!=args.dtype or i['config']!=identity['config'] or i['origin']!=identity['origin'] for i in identities):raise ValueError('Worker model/method identity mismatch')
     args.output=Path(args.output)
     service=Service(args,model,pairs[replica],controls[replica],links[link],readiness[link],ordering,topology)
     dist.barrier(group=final) # Finish all host/GPU workspace allocation before serving.

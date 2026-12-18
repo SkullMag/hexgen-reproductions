@@ -1,4 +1,4 @@
-"""Render the archived Figure 6 or regenerate it from fresh FABRIC captures."""
+"""Render Figure 6 from the supplied FABRIC captures."""
 
 import argparse
 import json
@@ -57,19 +57,15 @@ def summarize(mixed, homogeneous, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="PNG path")
-    parser.add_argument("--mixed-run", type=Path)
-    parser.add_argument("--homogeneous-run", type=Path)
+    parser.add_argument("--mixed-run", type=Path, required=True)
+    parser.add_argument("--homogeneous-run", type=Path, required=True)
     parser.add_argument("--costs", type=Path, default=ARCHIVED / "gpu-costs.json")
     args = parser.parse_args()
-    if bool(args.mixed_run) != bool(args.homogeneous_run):
-        parser.error("Provide both recorded run directories or neither to render the archived CSVs")
     if args.output.exists():
         parser.error(f"{args.output} already exists")
-    base = ARCHIVED
-    if args.mixed_run:
-        base = args.output.parent / (args.output.stem + "-tables")
-        base.mkdir(parents=True, exist_ok=False)
-        summarize(args.mixed_run.resolve(), args.homogeneous_run.resolve(), base)
+    base = args.output.parent / (args.output.stem + "-tables")
+    base.mkdir(parents=True, exist_ok=False)
+    summarize(args.mixed_run.resolve(), args.homogeneous_run.resolve(), base)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     invoke("plot-figure6.py", *(base / workload / "rate-summary.csv" for workload in WORKLOADS),
            args.output, "--relative-to-fixed-baseline", "--load-multiplier", 12, "--include-hexgen1",

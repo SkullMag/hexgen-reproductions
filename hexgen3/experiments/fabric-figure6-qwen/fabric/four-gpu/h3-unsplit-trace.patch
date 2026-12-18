@@ -1,0 +1,32 @@
+diff --git a/runtime/python/sglang/srt/campaign_trace.py b/runtime/python/sglang/srt/campaign_trace.py
+index b7292cb..34f1133 100644
+--- a/runtime/python/sglang/srt/campaign_trace.py
++++ b/runtime/python/sglang/srt/campaign_trace.py
+@@ -40,11 +40,11 @@ def start(scheduler, batch, is_ffn):
+                 kv_unavailable_reason='FFN role owns no KV cache' if is_ffn else None)
+ 
+ 
+-def subbatch(layer, index, stage, child):
++def subbatch(layer, index, stage, child, token_range=None):
+     global micro
+     if plan is None:
+         return
+-    indices = child.afd_parent_token_range
++    indices = child.afd_parent_token_range if token_range is None else token_range
+     micro = {'layer': layer, 'index': index, 'stage': stage,
+              'token_range': indices, 'microbatch_id': f'{plan[0]}:micro-{index}'}
+     # During disaggregated decode, each real request contributes one token.
+diff --git a/runtime/python/sglang/srt/layers/afd.py b/runtime/python/sglang/srt/layers/afd.py
+index a8142d2..09eac60 100644
+--- a/runtime/python/sglang/srt/layers/afd.py
++++ b/runtime/python/sglang/srt/layers/afd.py
+@@ -1029,6 +1029,9 @@ class AFDCommunicator(LayerCommunicator):
+         residual: torch.Tensor,
+         forward_batch: ForwardBatch,
+     ):
++        # Unsplit decode still uses the per-layer StepMesh exchange.
++        if ctrace.plan is not None and forward_batch.afd_parent_token_range is None:
++            ctrace.subbatch(self.layer_id, 0, "A", forward_batch, (0, len(ctrace.plan[1])))
+         # just pass through
+         if self.perspective == AFDPerspective.AFD_PERSPECTIVE_FFN:
+             return hidden_states, residual

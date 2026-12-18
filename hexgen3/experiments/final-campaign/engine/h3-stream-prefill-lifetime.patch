@@ -1,0 +1,12 @@
+--- a/runtime/python/sglang/srt/disaggregation/mini_lb.py
++++ b/runtime/python/sglang/srt/disaggregation/mini_lb.py
+@@ -304,7 +304,8 @@
+                         else:
+                             yield chunk
+                 else:
+-                    prefill_response.release()
++                    # A prefill disconnect aborts its KV bootstrap room. Hold the
++                    # response until the decode stream closes, then release in finally.
+                     async for chunk in decode_response.content.iter_chunked(
+                         AIOHTTP_STREAM_READ_CHUNK_SIZE
+                     ):

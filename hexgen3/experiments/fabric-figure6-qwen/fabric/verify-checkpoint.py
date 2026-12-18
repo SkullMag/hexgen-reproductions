@@ -1,6 +1,7 @@
 """Stage and verify the pinned Qwen checkpoint on a GPU worker."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -22,6 +23,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", required=True)
     args = parser.parse_args()
+    if args.revision != "ec052fda178e241c7c443468d2fa1db6618996be":
+        parser.error("The committed checksums apply only to the pinned Qwen revision")
     root = Path.cwd()
     checkpoint = root / "checkpoint"
     expected = json.loads((root / "checkpoint-sha256.json").read_text())
@@ -35,5 +38,16 @@ if __name__ == "__main__":
                           local_dir=checkpoint, token=False,
                           allow_patterns=["*.json", "*.safetensors", "merges.txt", "README.md", "LICENSE"])
         identity = checked_identity(checkpoint, expected)
+    # Both native workers cross-check this source receipt at startup. Hub
+    # downloads contain only upstream files, while archived guests had it already.
+    origin = checkpoint / "download-source.json"
+    if not origin.exists():
+        verified_source = {"repo": "Qwen/Qwen1.5-MoE-A2.7B-Chat", "revision": args.revision,
+                           "verified_sha256": expected}
+        origin.write_text(json.dumps(verified_source, indent=2) + "\n")
+        identity["files"][origin.name] = hashlib.sha256(origin.read_bytes()).hexdigest()
+        identity["sha256"] = hashlib.sha256(
+            json.dumps(identity["files"], sort_keys=True).encode()
+        ).hexdigest()
     (root / "checkpoint.identity.json").write_text(json.dumps(identity, indent=2) + "\n")
     print(identity["sha256"])

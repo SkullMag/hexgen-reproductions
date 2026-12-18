@@ -1,0 +1,4 @@
+# Git patch context includes single-space lines. Preserve pinned bytes.
+fabric-figure6-qwen/fabric/four-gpu/*.patch -text whitespace=-blank-at-eol
+final-campaign/engine/*.patch -text whitespace=-blank-at-eol
+final-campaign/inputs/** -text

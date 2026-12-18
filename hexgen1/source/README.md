@@ -3,8 +3,8 @@
 ## Experiment in this fork
 
 The [native homogeneous 7B experiment](benchmark/native_7b/README.md) documents
-the RTX 6000 TP=2/PP=1 setup, pinned LMSYS preparation, native replay and audits,
-coordinator fixes, and [measured results](benchmark/native_7b/RESULTS.md). This is
+the RTX 6000 TP=2/PP=1 setup, pinned LMSYS preparation, native replay, audits and
+coordinator fixes. This is
 a scaled starting-point experiment, not the original paper's 70B reproduction.
 
 

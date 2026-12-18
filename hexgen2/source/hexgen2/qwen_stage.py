@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 import json
+import time
 from pathlib import Path
 
 from safetensors import safe_open
@@ -14,6 +15,7 @@ from transformers.models.qwen2_moe.modeling_qwen2_moe import (
     Qwen2MoeDecoderLayer, Qwen2MoeRMSNorm, Qwen2MoeRotaryEmbedding, Qwen2MoeSparseMoeBlock,
 )
 
+from . import campaign_events
 from .comparison_model import NativeStage
 from .transport import recv_tensor, send_tensor
 
@@ -171,28 +173,44 @@ class QwenStage(NativeStage):
             return hidden
         return self.lm_head(self.norm(hidden[:, -1]))
 
-    @torch.inference_mode()
-    def step(self, ids, state, pair, head_rank, tail_rank):
-        batch, length = ids.shape
-        if self.embed_tokens is not None and self.lm_head is not None:
-            logits = self(ids, state)
-            return logits.argmax(-1), logits
-        if self.embed_tokens is not None:
-            hidden = self(ids, state)
-            send_tensor(hidden.contiguous(), tail_rank, pair)
-            token = torch.empty(batch, dtype=torch.long, device=self.device)
-            recv_tensor(token, tail_rank, pair)
-            return token, None
-
-        hidden = torch.empty((batch, length, self.hf.hidden_size),
-                             dtype=self.dtype, device=self.device)
-        recv_tensor(hidden, head_rank, pair)
-        logits = self(hidden, state)
-        token = logits.argmax(-1)
+    def keep_logits(self, logits, state):
         if self.audit_directory is not None:
             torch.save({'context': self.audit_context, 'sequence_offset': state.sequence_len_offset,
                         'logits': logits.float().cpu()},
                        self.audit_directory / f'audit-{self.audit_sequence:06}.pt')
             self.audit_sequence += 1
+
+    @torch.inference_mode()
+    def step(self, ids, state, pair, head_rank, tail_rank):
+        batch, length = ids.shape
+        if self.embed_tokens is not None and self.lm_head is not None:
+            logits = self(ids, state)
+            self.keep_logits(logits, state)
+            return logits.argmax(-1), logits
+        if self.embed_tokens is not None:
+            hidden = self(ids, state)
+            started = time.monotonic_ns()
+            send_tensor(hidden.contiguous(), tail_rank, pair)
+            campaign_events.transfer('activation_send', 'activation', hidden, head_rank, tail_rank,
+                                     started, state.sequence_len_offset)
+            token = torch.empty(batch, dtype=torch.long, device=self.device)
+            started = time.monotonic_ns()
+            recv_tensor(token, tail_rank, pair)
+            campaign_events.transfer('token_receive', 'token', token, tail_rank, head_rank,
+                                     started, state.sequence_len_offset)
+            return token, None
+
+        hidden = torch.empty((batch, length, self.hf.hidden_size),
+                             dtype=self.dtype, device=self.device)
+        started = time.monotonic_ns()
+        recv_tensor(hidden, head_rank, pair)
+        campaign_events.transfer('activation_receive', 'activation', hidden, head_rank, tail_rank,
+                                 started, state.sequence_len_offset)
+        logits = self(hidden, state)
+        token = logits.argmax(-1)
+        self.keep_logits(logits, state)
+        started = time.monotonic_ns()
         send_tensor(token.contiguous(), head_rank, pair)
+        campaign_events.transfer('token_send', 'token', token, tail_rank, head_rank,
+                                 started, state.sequence_len_offset)
         return token, logits

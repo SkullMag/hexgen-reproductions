@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "seed_source": "FP16 qualification",
+  "role_seeds": {
+    "attn": 303844126,
+    "ffn-0": 116271991,
+    "ffn-1": 847873627,
+    "prefill-0": 675747735,
+    "prefill-1": 518199311
+  }
+}

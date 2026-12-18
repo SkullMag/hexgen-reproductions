@@ -87,21 +87,6 @@ class ReproducibilityTests(unittest.TestCase):
         x,y=ecdf([{'success':False,'latency_seconds':None}])
         self.assertEqual(len(x),0);self.assertEqual(len(y),0)
 
-    def test_published_results_bound_to_inventory(self):
-        runs=list((ROOT/'results/2026-10-13').glob('*/manifest.json'))
-        self.assertEqual(len(runs),6)
-        for manifest in runs:
-            run=manifest.parent;inventory=json.loads((run/'resources.json').read_text())
-            self.assertEqual(inventory['source_kind'],'historical_recorded_evidence')
-            self.assertEqual(sum(len(s['nodes']) for s in inventory['slices']),5)
-            for arm in ('homogeneous','heterogeneous'):
-                result=run/(arm+'.json');records=json.loads(result.read_text())['requests']
-                self.assertEqual(len(records),100)
-                self.assertTrue(all(set(r)=={'success','latency_seconds'} for r in records))
-                self.assertTrue(all(r['success'] for r in records))
-                self.assertEqual(inventory['result_files'][arm]['sha256'],digest(result))
-                x,y=ecdf(records);self.assertEqual(y[-1],1.)
-
     def test_export_strips_prompts_and_controller_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             source=Path(directory)/'source';run=source/'example';run.mkdir(parents=True)
@@ -122,6 +107,14 @@ class ReproducibilityTests(unittest.TestCase):
                                                'native_peers':'SENSITIVE'}}]}]}
             (run/'resources.json').write_text(json.dumps(recorded))
             dest=Path(directory)/'export';export(source,dest)
+            saved=dest/'example'
+            inventory=json.loads((saved/'resources.json').read_text())
+            for arm in ('homogeneous','heterogeneous'):
+                result=saved/(arm+'.json')
+                self.assertEqual(inventory['result_files'][arm]['sha256'],digest(result))
+                rows=json.loads(result.read_text())['requests']
+                self.assertEqual(rows,[{'success':True,'latency_seconds':2.}])
+                self.assertEqual(ecdf(rows)[1][-1],1.)
             published=''.join(p.read_text() for p in dest.rglob('*') if p.is_file())
             self.assertNotIn('SENSITIVE',published)
             self.assertIn('physical-host',published);self.assertIn('Tesla T4',published)

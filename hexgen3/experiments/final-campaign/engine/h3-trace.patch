@@ -1,0 +1,368 @@
+diff --git a/runtime/python/sglang/srt/campaign_trace.py b/runtime/python/sglang/srt/campaign_trace.py
+new file mode 100644
+index 0000000..b7292cb
+--- /dev/null
++++ b/runtime/python/sglang/srt/campaign_trace.py
+@@ -0,0 +1,86 @@
++"""Campaign hooks for the pinned, non-overlapping SGLang scheduler."""
++from pathlib import Path
++import os
++import time
++
++from hexgen2 import campaign_events as sink
++
++plan = None
++micro = None
++spans = []
++
++
++def attach_plan(message, scheduler, batch):
++    if sink.directory:
++        message.campaign_plan = (f'decode-{scheduler.forward_ct + 1}', [req.rid for req in batch.reqs])
++
++
++def start(scheduler, batch, is_ffn):
++    global plan, spans, micro
++    if not sink.directory and not sink.logits_directory:
++        return
++    role = os.environ['HEXGEN_ROLE']
++    if is_ffn:
++        plan = getattr(scheduler, 'campaign_plan', None)
++        if plan is None:
++            return
++    else:
++        plan = (f'{"decode" if role == "attn" else "prefill"}-{scheduler.forward_ct}',
++                [req.rid for req in batch.reqs])
++    spans = []
++    micro = None
++    stage = 'ffn' if is_ffn else role
++    sink.bind(batch_id=plan[0], request_ids=plan[1], rank=scheduler.tp_rank, stage=stage)
++    allocator = getattr(scheduler, 'token_to_kv_pool_allocator', None)
++    sink.scoped('batch_membership', actual_batch_size=batch.batch_size(),
++                active_sequences=batch.batch_size(), queue_depth=len(scheduler.waiting_queue),
++                actual_tokens=(batch.batch_size() if batch.forward_mode.is_decode() else batch.extend_num_tokens),
++                mode=batch.forward_mode.name,
++                kv_available_tokens=allocator.available_size() if allocator is not None and not is_ffn else None,
++                kv_unavailable_reason='FFN role owns no KV cache' if is_ffn else None)
++
++
++def subbatch(layer, index, stage, child):
++    global micro
++    if plan is None:
++        return
++    indices = child.afd_parent_token_range
++    micro = {'layer': layer, 'index': index, 'stage': stage,
++             'token_range': indices, 'microbatch_id': f'{plan[0]}:micro-{index}'}
++    # During disaggregated decode, each real request contributes one token.
++    # Padding may extend the token range past the active request count.
++    if layer == 0 and stage == 'A':
++        sink.scoped('microbatch_membership', **(micro | {'request_ids': plan[1][slice(*indices)]}))
++
++
++def exchange(action, direction, tensor, started):
++    if plan is None or micro is None:
++        return
++    trace_id = f"{micro['microbatch_id']}:{micro['layer']}:{direction}"
++    spans.append({'transfer_id': trace_id, 'layer': micro['layer'], 'microbatch_id': micro['microbatch_id'],
++                  'action': action, 'direction': direction, 'payload_bytes': tensor.numel() * tensor.element_size(),
++                  'start_monotonic_ns': started, 'end_monotonic_ns': time.monotonic_ns()})
++
++
++def sync(name, started):
++    if plan is not None and micro is not None:
++        spans.append({'collective': name, 'layer': micro['layer'], 'microbatch_id': micro['microbatch_id'],
++                      'start_monotonic_ns': started, 'end_monotonic_ns': time.monotonic_ns()})
++
++
++def finish(scheduler, batch, result, is_ffn):
++    global plan
++    if plan is None:
++        return
++    if sink.logits_directory and not is_ffn and scheduler.tp_rank == 0:
++        import torch
++        logits = getattr(result.logits_output, 'next_token_logits', None)
++        if logits is not None:
++            output = Path(sink.logits_directory)
++            output.mkdir(exist_ok=True, parents=True)
++            torch.save({'request_ids': [r.rid for r in batch.reqs],
++                        'input_ids': [list(r.origin_input_ids) for r in batch.reqs],
++                        'output_histories': [list(r.output_ids) for r in batch.reqs],
++                        'logits': logits.detach().cpu()}, output / f'{plan[0]}.pt')
++    sink.scoped('batch_forward_dispatched', host_spans=spans)
++    plan = None
+diff --git a/runtime/python/sglang/srt/disaggregation/decode.py b/runtime/python/sglang/srt/disaggregation/decode.py
+index 8b8b6ce..429d2cc 100644
+--- a/runtime/python/sglang/srt/disaggregation/decode.py
++++ b/runtime/python/sglang/srt/disaggregation/decode.py
+@@ -20,6 +20,7 @@ Life cycle of a request in the decode server
+ 
+ from __future__ import annotations
+ 
++from sglang.srt import campaign_trace as ctrace
+ import logging
+ from collections import deque
+ from dataclasses import dataclass
+@@ -624,7 +625,8 @@ class DecodeTransferQueue:
+                 indices_to_remove.add(i)
+                 continue
+             elif poll == KVPoll.Success:
+-
++                ctrace.sink.emit("kv_receive_complete", request_id=decode_req.req.rid,
++                                 transfer_id=str(decode_req.req.bootstrap_room), rank=self.tp_rank)
+                 idx = decode_req.metadata_buffer_index
+                 (
+                     output_id,
+@@ -844,6 +846,7 @@ class SchedulerDisaggregationDecodeMixin:
+                                 batch.batch_size(),
+                                 batch.forward_mode
+                             )
++                            ctrace.attach_plan(afd_req, self, batch)
+                             self.send_to_ffn.send_pyobj(afd_req)
+                             logger.debug(f"[AFD] Sent AFDReqInput to FFN: batch_size={batch.batch_size()}, forward_mode={batch.forward_mode}")
+                     
+diff --git a/runtime/python/sglang/srt/disaggregation/mini_lb.py b/runtime/python/sglang/srt/disaggregation/mini_lb.py
+index 9be26f6..9ab1ff7 100644
+--- a/runtime/python/sglang/srt/disaggregation/mini_lb.py
++++ b/runtime/python/sglang/srt/disaggregation/mini_lb.py
+@@ -2,6 +2,7 @@
+ Minimal HTTP load balancer for prefill and decode servers for testing.
+ """
+ 
++from sglang.srt import campaign_trace as ctrace
+ import asyncio
+ import dataclasses
+ import json
+@@ -461,6 +462,8 @@ async def handle_generate_request(request_data: dict):
+             }
+         )
+ 
++    ctrace.sink.emit("routing_decision", request_id=request_data.get("rid"), prefill=prefill_server,
++                     decode=decode_server, transfer_id=str(modified_request["bootstrap_room"]))
+     if request_data.get("stream", False):
+         return await load_balancer.generate_stream(
+             modified_request, prefill_server, decode_server, "generate"
+diff --git a/runtime/python/sglang/srt/disaggregation/prefill.py b/runtime/python/sglang/srt/disaggregation/prefill.py
+index 3e3cac5..6b4e224 100644
+--- a/runtime/python/sglang/srt/disaggregation/prefill.py
++++ b/runtime/python/sglang/srt/disaggregation/prefill.py
+@@ -19,6 +19,7 @@ Life cycle of a request in the prefill server
+ 
+ from __future__ import annotations
+ 
++from sglang.srt import campaign_trace as ctrace
+ import logging
+ import threading
+ from collections import deque
+@@ -541,6 +542,7 @@ class SchedulerDisaggregationPrefillMixin:
+             if poll in [KVPoll.WaitingForInput, KVPoll.Transferring]:
+                 undone_reqs.append(req)
+             elif poll == KVPoll.Success:  # transfer done
++                ctrace.sink.emit("kv_send_complete", request_id=req.rid, transfer_id=str(req.bootstrap_room), rank=self.tp_rank)
+                 self.tree_cache.cache_finished_req(req)  # unlock the tree
+                 req.finished_reason = FINISH_LENGTH(length=0)
+                 # FIXME: clean up req's data in transfer engine
+@@ -658,4 +660,7 @@ class SchedulerDisaggregationPrefillMixin:
+                 f"Skip sending kv chunk for request {req.rid=} {req.bootstrap_room=} because page_indices is empty"
+             )
+             return
++        ctrace.sink.emit("kv_send_enqueue", request_id=req.rid, transfer_id=str(req.bootstrap_room),
++                         rank=self.tp_rank, pages=len(page_indices), page_size_tokens=page_size,
++                         token_start=start_idx, token_stop=end_idx)
+         req.disagg_kv_sender.send(page_indices)
+diff --git a/runtime/python/sglang/srt/layers/afd.py b/runtime/python/sglang/srt/layers/afd.py
+index 8e51c37..a8142d2 100644
+--- a/runtime/python/sglang/srt/layers/afd.py
++++ b/runtime/python/sglang/srt/layers/afd.py
+@@ -14,6 +14,7 @@
+ # limitations under the License.
+ # =========
+ 
++from sglang.srt import campaign_trace as ctrace
+ import itertools
+ from collections import deque
+ from enum import Enum, auto
+@@ -713,16 +714,20 @@ class StepMeshTensorCommunicator(FifoTensorCommunicator):
+         return result
+ 
+     def recv_tensor(self) -> torch.Tensor:
+-        if self.perspective == AFDPerspective.AFD_PERSPECTIVE_ATTN:
+-            return self.attn_recv()
+-        else:
+-            return self.ffn_recv()
++        started = ctrace.time.monotonic_ns()
++        attn = self.perspective == AFDPerspective.AFD_PERSPECTIVE_ATTN
++        tensor = self.attn_recv() if attn else self.ffn_recv()
++        ctrace.exchange("receive", "ffn-to-attn" if attn else "attn-to-ffn", tensor, started)
++        return tensor
+ 
+     def send_tensor(self, x: torch.Tensor):
+-        if self.perspective == AFDPerspective.AFD_PERSPECTIVE_ATTN:
++        started = ctrace.time.monotonic_ns()
++        attn = self.perspective == AFDPerspective.AFD_PERSPECTIVE_ATTN
++        if attn:
+             self.attn_send(x)
+         else:
+             self.ffn_send(x)
++        ctrace.exchange("send", "attn-to-ffn" if attn else "ffn-to-attn", x, started)
+ 
+     def cleanup(self):
+         """Cleanup StepMesh scheduler process and RDMA resources."""
+@@ -919,6 +924,7 @@ def model_forward_afd(
+     stage_outputs[AFDForwardStage.AFD_FORWARD_STAGE_F].extend(input_arrs)
+ 
+     def forward_A(layer_id: int, mirco_batch_idx: int):
++        ctrace.subbatch(layer_id, mirco_batch_idx, "A", input_arrs[mirco_batch_idx]["forward_batch"])
+         inputs_args = stage_outputs[AFDForwardStage.AFD_FORWARD_STAGE_F].popleft()
+         with nvtx_range(f"afd.layer{layer_id}.micro{mirco_batch_idx}.A(attn)"):
+             hidden_states, residual = layers[layer_id].forward_afd_A(
+@@ -934,6 +940,7 @@ def model_forward_afd(
+         ))
+ 
+     def forward_F(layer_id: int, mirco_batch_idx: int):
++        ctrace.subbatch(layer_id, mirco_batch_idx, "F", input_arrs[mirco_batch_idx]["forward_batch"])
+         inputs_args = stage_outputs[AFDForwardStage.AFD_FORWARD_STAGE_A].popleft()
+         with nvtx_range(f"afd.layer{layer_id}.micro{mirco_batch_idx}.F(ffn)"):
+             hidden_states, residual = layers[layer_id].forward_afd_F(
+@@ -1056,12 +1063,16 @@ class AFDCommunicator(LayerCommunicator):
+                                     shape_info = (hidden_states.shape[0], hidden_states.shape[1], dtype_name, hidden_states.device.index if hidden_states.device.type == 'cuda' else 0)
+                                     # broadcast_object_list is also a collective operation, but it doesn't require barrier
+                                     # because it's part of the synchronization protocol (sender waits for receivers)
++                                    collective_t0 = ctrace.time.monotonic_ns()
+                                     dist.broadcast_object_list([shape_info], src=parallel_group.ranks[0], group=parallel_group.device_group)
++                                    ctrace.sync('dist.broadcast_object_list', collective_t0)
+                         else:
+                             with nvtx_range(f"afd.L{lid}.prepare_mlp.ffn.recv_shape"):
+                                 # Other ranks receive shape info, then create same-size tensor
+                                 shape_info_list = [None]
++                                collective_t0 = ctrace.time.monotonic_ns()
+                                 dist.broadcast_object_list(shape_info_list, src=parallel_group.ranks[0], group=parallel_group.device_group)
++                                ctrace.sync('dist.broadcast_object_list', collective_t0)
+                                 shape_info = shape_info_list[0]
+                                 num_tokens, hidden_dim, dtype_name, _ = shape_info
+                                 dtype = getattr(torch, dtype_name)
+@@ -1077,7 +1088,9 @@ class AFDCommunicator(LayerCommunicator):
+                             with nvtx_range(f"afd.L{lid}.prepare_mlp.ffn.tp_broadcast"):
+                                 # Add barrier to ensure all ranks are ready before broadcast
+                                 # Use cpu_group for barrier to avoid device context issues (see GroupCoordinator.barrier)
++                                collective_t0 = ctrace.time.monotonic_ns()
+                                 torch.distributed.barrier(group=parallel_group.cpu_group)
++                                ctrace.sync('torch.distributed.barrier', collective_t0)
+                                 # src should be the global rank (see GroupCoordinator.broadcast which uses self.ranks[src])
+                                 src_global_rank = parallel_group.ranks[0]
+                                 torch.distributed.broadcast(
+@@ -1129,7 +1142,9 @@ class AFDCommunicator(LayerCommunicator):
+                                     hidden_states += residual
+                                 raise NotImplementedError("SCATTERED mode with DP attention not yet supported in AFD")
+                             else:
++                                collective_t0 = ctrace.time.monotonic_ns()
+                                 hidden_states = tensor_model_parallel_all_reduce(hidden_states)
++                                ctrace.sync('hidden_states = tensor_model_parallel_all_reduce', collective_t0)
+                                 hidden_states, residual = self.layer_communicator.post_attention_layernorm(hidden_states, residual)
+                         if attn_tp_rank == 0:
+                             with nvtx_range(f"afd.L{lid}.prepare_mlp.attn.send_hidden"):
+@@ -1206,7 +1221,9 @@ class AFDCommunicator(LayerCommunicator):
+                         with nvtx_range(f"afd.L{lid}.postprocess_layer.attn.tp_broadcast"):
+                             # Add barrier to ensure all ranks are ready before broadcast
+                             # Use cpu_group for barrier to avoid device context issues (see GroupCoordinator.barrier)
++                            collective_t0 = ctrace.time.monotonic_ns()
+                             torch.distributed.barrier(group=attn_tp_group.cpu_group)
++                            ctrace.sync('torch.distributed.barrier', collective_t0)
+                             # src should be the global rank (see GroupCoordinator.broadcast which uses self.ranks[src])
+                             src_global_rank = attn_tp_group.ranks[0]
+                             torch.distributed.broadcast(
+diff --git a/runtime/python/sglang/srt/layers/moe/fused_moe_triton/layer.py b/runtime/python/sglang/srt/layers/moe/fused_moe_triton/layer.py
+index 942fdec..64e5695 100644
+--- a/runtime/python/sglang/srt/layers/moe/fused_moe_triton/layer.py
++++ b/runtime/python/sglang/srt/layers/moe/fused_moe_triton/layer.py
+@@ -1,5 +1,6 @@
+ # Adapted from https://github.com/vllm-project/vllm/blob/a6221a144af772fd1a68fe7e627935dc53e81738/vllm/model_executor/layers/fused_moe/layer.py
+ 
++from sglang.srt import campaign_trace as ctrace
+ import logging
+ from enum import Enum
+ from typing import List, Optional, Tuple
+@@ -616,6 +617,11 @@ class FusedMoE(torch.nn.Module):
+             return
+ 
+     def forward(self, hidden_states: torch.Tensor, topk_output: TopKOutput):
++        if ctrace.sink.detail and ctrace.plan is not None and hasattr(topk_output, "topk_ids"):
++            selected = topk_output.topk_ids.detach().flatten().cpu().tolist()
++            from collections import Counter
++            ctrace.sink.scoped("expert_routes", logical_expert_assignments=dict(Counter(selected)),
++                               microbatch=ctrace.micro)
+         with nvtx_range(f"FusedMoE.forward[layer={self.layer_id}]"):
+             assert self.quant_method is not None
+ 
+diff --git a/runtime/python/sglang/srt/managers/scheduler.py b/runtime/python/sglang/srt/managers/scheduler.py
+index b35262e..31c4ade 100644
+--- a/runtime/python/sglang/srt/managers/scheduler.py
++++ b/runtime/python/sglang/srt/managers/scheduler.py
+@@ -13,6 +13,7 @@
+ # ==============================================================================
+ """A scheduler that manages a tensor parallel GPU worker."""
+ 
++from sglang.srt import campaign_trace as ctrace
+ import faulthandler
+ import logging
+ import os
+@@ -966,6 +967,7 @@ class Scheduler(
+                             batch.batch_size(),
+                             batch.forward_mode
+                         )
++                        ctrace.attach_plan(afd_req, self, batch)
+                         self.send_to_ffn.send_pyobj(afd_req)
+ 
+                 with nvtx_range("afd.prepare_overlap"):
+@@ -1270,6 +1272,7 @@ class Scheduler(
+ 
+             # If it is a work request, accept or reject the request based on the request queue size.
+             if is_work_request(recv_req):
++                ctrace.sink.emit("request_received", request_id=recv_req.rid, rank=self.tp_rank, queue_depth=len(self.waiting_queue))
+                 if len(self.waiting_queue) + 1 > self.max_queued_requests:
+                     abort_req = AbortReq(
+                         recv_req.rid,
+@@ -1290,6 +1293,7 @@ class Scheduler(
+                 assert afd_is_ffn()
+                 self.afd_batchsize_attn = recv_req.batch_size
+                 self.afd_forward_mode = recv_req.forward_mode
++                self.campaign_plan = getattr(recv_req, "campaign_plan", None)
+ 
+                 # ffn recv afd_req, return immediately to run batch
+                 continue
+@@ -2049,6 +2053,7 @@ class Scheduler(
+     ) -> Union[GenerationBatchResult, EmbeddingBatchResult]:
+         """Run a batch."""
+         self.forward_ct += 1
++        ctrace.start(self, batch, afd_is_ffn())
+ 
+         # Whether to run the profiler
+         self._profile_batch_predicate(batch)
+@@ -2123,6 +2128,7 @@ class Scheduler(
+             ret = EmbeddingBatchResult(
+                 embeddings=embeddings, bid=model_worker_batch.bid
+             )
++        ctrace.finish(self, batch, ret, afd_is_ffn())
+         return ret
+ 
+     def process_batch_result(
+diff --git a/runtime/python/sglang/srt/managers/scheduler_output_processor_mixin.py b/runtime/python/sglang/srt/managers/scheduler_output_processor_mixin.py
+index c477a25..62e1b2c 100644
+--- a/runtime/python/sglang/srt/managers/scheduler_output_processor_mixin.py
++++ b/runtime/python/sglang/srt/managers/scheduler_output_processor_mixin.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++from sglang.srt import campaign_trace as ctrace
+ import logging
+ import threading
+ import time
+@@ -600,6 +601,9 @@ class SchedulerOutputProcessorMixin:
+                     # because of the one additional delayed token. This "continue" prevented the dummy output.
+                     continue
+                 req.finished_output = True
++                if str(ctrace.os.environ.get("HEXGEN_ROLE")) == "attn":
++                    ctrace.sink.emit("server_completion", request_id=req.rid, rank=self.tp_rank,
++                                     output_ids=list(req.output_ids), finish_reason=req.finished_reason.to_json())
+                 self._update_autoscaling_finished_counters(req)
+                 should_output = True
+             else:

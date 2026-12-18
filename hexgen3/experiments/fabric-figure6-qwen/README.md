@@ -1,6 +1,6 @@
 # HexGen-2 versus HexGen-3 on FABRIC
 
-Use the [reproduction guide](fabric/README.md) for commands that start from a clean checkout. The [published four-workload figure](openr1-cern/figure6-suite-12-arrivals-3a30/README.md) uses one A40 plus two A30s on CERN and a separate three-A30 HexGen-1 run on GATECH. Each slice has a dedicated CPU load generator.
+Use the [reproduction guide](fabric/README.md) for commands that start from a clean checkout. The four-workload comparison uses one A40 plus two A30s on CERN and a separate three-A30 HexGen-1 run on GATECH. Each slice has a dedicated CPU load generator.
 
 This protocol scales the heterogeneous comparison in [HexGen-3 Figure 6](https://openreview.net/pdf?id=fVG57FKBNp) to Qwen1.5-MoE and a smaller GPU pool. The measurements cover static provisioning with autoscaling disabled. The paper reports a 20.3% mean and 25.8% maximum increase in requests per dollar for HexGen-3 over HexGen-2. Its latency-cost bars imply an approximately 14% mean reduction relative to HexGen-2. These values are references for the scaled comparison.
 
@@ -42,9 +42,3 @@ The [replay client](../../../hexgen2/source/hexgen2/comparison_client.py) takes 
 - **Throughput.** Measure completed requests per second during the steady window. Use the highest sustainable measured rate per workload for the throughput panel when paper settings are unavailable. Record completion rate, failures, and queue growth to identify overload. If either system stays stable at the highest offered rate, extend the sweep for both arms to bracket saturation.
 - **P99 latency.** Measure from client submission to the final token at the same absolute offered rate for both arms. Use the paper's operating point if available, or the `0.85` point as the primary comparison. Report the full load sweep and error and timeout counts alongside the paired P99 values.
 - **Cost.** Report raw throughput and latency, plus paired percentage differences. Add the paper's cost axes when its normalization and a common GPU rate are established. Use completed requests per second × 3600 ÷ hourly GPU cost for requests per dollar.
-
-## Run record
-
-Commit the tested launchers and resolved run configuration before collecting results. Record both runtime commit IDs, model and tokenizer revision, dependency versions, ranks and placements, dataset revisions, workload hashes, arrival seeds and rates, generation settings, warmup and measurement windows, and the criteria for identifying stable runs. Keep a per-run request log with request ID, submission and completion timestamps, token counts, status, and run configuration ID. Publish the aggregate table, paired plots, and the reporting command with the measured commit ID. Keep credentials, model weights, and large telemetry outside Git.
-
-Local checks passed for BF16 staged logits against a full Qwen2-MoE fixture, exact token parity across three CPU Gloo ranks after transferring the cache, and paired replay against mock HTTP endpoints. HexGen-2 also passed full-checkpoint CUDA qualification on three CERN workers. HexGen-3 also passed the same three requests on the CERN slice after the Qwen FFN loader patch. The first matched Figure 6 workload used OpenR1-Math on one A40 and two A30s. The target four-GPU comparison remains pending. [CERN qualification run](cern-smoke-20261123/) · [OpenR1-Math run record](openr1-cern/) · [Measured results](openr1-cern/results/)

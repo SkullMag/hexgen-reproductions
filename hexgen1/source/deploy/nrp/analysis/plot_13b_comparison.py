@@ -1,5 +1,6 @@
 """Plot empirical SLO attainment for the paired 13B NRP runs."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -11,7 +12,6 @@ from matplotlib.ticker import MaxNLocator
 import numpy as np
 
 
-HERE = Path(__file__).resolve().parent
 RATES = [0.125, 0.25, 0.5, 1.0, 2.0, 4.0]
 STYLES = {
     "homogeneous": ("Homogeneous · 2×A10, one node", "#16697A"),
@@ -33,7 +33,10 @@ def latency_samples(data):
 
 
 def main():
-    data = json.loads((HERE / "13b_latency.json").read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path)
+    args = parser.parse_args()
+    data = json.loads(args.input.read_text())
     samples = latency_samples(data)
     plt.rcParams.update(
         {
@@ -81,10 +84,10 @@ def main():
         va="bottom",
     )
     fig.tight_layout(rect=(0, 0.09, 1, 0.905), h_pad=2.1, w_pad=2.0)
-    fig.savefig(HERE / "13b_comparison.png", dpi=220, facecolor="white")
-    fig.savefig(HERE / "13b_comparison.pdf", facecolor="white")
-    print(HERE / "13b_comparison.png")
-    print(HERE / "13b_comparison.pdf")
+    fig.savefig(args.input.parent / "13b_comparison.png", dpi=220, facecolor="white")
+    fig.savefig(args.input.parent / "13b_comparison.pdf", facecolor="white")
+    print(args.input.parent / "13b_comparison.png")
+    print(args.input.parent / "13b_comparison.pdf")
 
 
 if __name__ == "__main__":

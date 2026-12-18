@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "heterogeneous_ffn_tp": true,
+  "prefill_static_fraction": 0.97,
+  "prefill_cache_tokens": 1536,
+  "ffn_static_fraction": 0.97,
+  "attention_cache_tokens": 6144,
+  "prefill_attention_backend": "torch_native"
+}
